@@ -261,9 +261,9 @@ export default function ContactPageClient() {
           <h2 className="mb-4 font-serif text-2xl font-bold text-navy-900 md:text-3xl">Areas We Serve</h2>
           <p className="mx-auto mb-6 max-w-3xl text-gray-600">
             We&apos;re based in Lapaz, Accra, and travel across Greater Accra for every shoot —
-            including East Legon, Cantonments, Airport Residential Area, Osu, Labone, Dzorwulu,
-            Roman Ridge, Ridge, Kaneshie, Dansoman, Achimota, Madina, Adenta, Spintex, Tema,
-            Teshie, Nungua, Labadi, and Kasoa. We also travel for productions in Kumasi,
+            including Amasaman, East Legon, Cantonments, Airport Residential Area, Osu, Labone,
+            Dzorwulu, Roman Ridge, Ridge, Kaneshie, Dansoman, Achimota, Madina, Adenta, Spintex,
+            Tema, Teshie, Nungua, Labadi, and Kasoa. We also travel for productions in Kumasi,
             Takoradi, Cape Coast, Tamale, and beyond, plus projects across Ghana, West Africa,
             and the diaspora.
           </p>

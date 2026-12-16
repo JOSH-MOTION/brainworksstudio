@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     'photographer near me Accra',
     'book a photoshoot Ghana',
     'photographer Lapaz Accra',
+    'photographer Amasaman Accra',
     'photographer East Legon',
     'photographer Tema',
     'photographer Kasoa',

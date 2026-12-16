@@ -117,6 +117,8 @@ export const metadata: Metadata = {
     'photographer Labadi',
     'videographer East Legon',
     'photo studio Lapaz Accra',
+    'photographer Amasaman Accra',
+    'photo studio Amasaman',
     // Other Ghana cities
     'photographer Kumasi',
     'photographer Takoradi',
@@ -233,6 +235,7 @@ export default async function RootLayout({
                 { "@type": "AdministrativeArea", name: "Greater Accra Region" },
                 { "@type": "Place", name: "Accra" },
                 { "@type": "Place", name: "Lapaz" },
+                { "@type": "Place", name: "Amasaman" },
                 { "@type": "Place", name: "East Legon" },
                 { "@type": "Place", name: "West Legon" },
                 { "@type": "Place", name: "Legon" },
