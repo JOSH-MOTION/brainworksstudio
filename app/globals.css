@@ -80,3 +80,26 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Continuous leftward scroll for the homepage hero's gallery strip — the
+   track is two copies of the same panel sequence back to back, so sliding
+   exactly half its width loops seamlessly. */
+@keyframes gallery-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-gallery-scroll {
+  animation: gallery-scroll 32s linear infinite;
+}
+.animate-gallery-scroll:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-gallery-scroll {
+    animation: none;
+  }
+}

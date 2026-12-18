@@ -9,7 +9,7 @@ import { ArrowRight, ArrowUpRight, Star, Play, Check } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import VideoPlayer from '@/components/VideoPlayer';
-import { SERVICE_PILLARS, VERIFIED_STATS, GOOGLE_QUOTES, HOW_IT_WORKS } from '@/lib/site-config';
+import { SERVICE_PILLARS, GOOGLE_QUOTES, HOW_IT_WORKS } from '@/lib/site-config';
 import { PortfolioItem } from '@/types';
 import MotionCard from '@/components/MotionCard';
 import ImageCard from '@/components/ImageCard';
@@ -47,6 +47,59 @@ const FAN_POSITIONS = [
   { x: 48, y: -28, rotate: 5 },
   { x: 140, y: 0, rotate: 13 },
   { x: 230, y: 60, rotate: 22 },
+];
+
+// Shallow, compact arch (large radius + narrow angle window) for the real
+// portfolio photos above "What We Do" — same geometry proven not to overlap
+// the heading below it. Coordinate space is a 900x260 box, converted to %.
+const ARC_CX = 450;
+const ARC_CY = 892;
+const ARC_R = 852;
+const ARC_START_DEG = 118;
+const ARC_END_DEG = 62;
+const ARC_SIZES = [1, 1.18, 1.3, 1.3, 1.18, 1];
+const ARC_POSITIONS = ARC_SIZES.map((scale, i, arr) => {
+  const t = i / (arr.length - 1);
+  const deg = ARC_START_DEG + (ARC_END_DEG - ARC_START_DEG) * t;
+  const rad = (deg * Math.PI) / 180;
+  const x = ARC_CX + ARC_R * Math.cos(rad);
+  const y = ARC_CY - ARC_R * Math.sin(rad);
+  return {
+    leftPct: (x / 900) * 100,
+    topPct: (y / 260) * 100,
+    rotate: (deg - 90) * -0.22,
+    scale,
+  };
+});
+
+// Three of WHY_BWSA's six differentiators, reused verbatim for the hero's
+// editorial pillar strip (same real copy, no new claims invented).
+const HERO_PILLARS = [
+  { title: 'Creative direction', description: 'Concept and story first — every shoot starts with what the work needs to achieve.' },
+  { title: 'Production capability', description: 'From a lean social crew to multi-camera commercial and live productions.' },
+  { title: 'Storytelling', description: 'Visuals built around people and message, not just pretty frames.' },
+];
+
+// Concave gallery strip: 7 panels curving inward via CSS 3D transforms, the
+// two outer slots carrying cultural motif artwork and the five inner slots
+// carrying real portfolio photos (selectedWork).
+const GALLERY_HEIGHT_CLASSES = [
+  'lg:h-[370px] h-[270px]',
+  'lg:h-[330px] h-[255px]',
+  'lg:h-[300px] h-[240px]',
+  'lg:h-[282px] h-[265px]',
+  'lg:h-[300px] h-[240px]',
+  'lg:h-[330px] h-[255px]',
+  'lg:h-[370px] h-[270px]',
+];
+const GALLERY_TRANSFORMS = [
+  { rotateYDeg: 26, translateZPx: 28 },
+  { rotateYDeg: 17, translateZPx: 14 },
+  { rotateYDeg: 9, translateZPx: 4 },
+  { rotateYDeg: 0, translateZPx: 0 },
+  { rotateYDeg: -9, translateZPx: 4 },
+  { rotateYDeg: -17, translateZPx: 14 },
+  { rotateYDeg: -26, translateZPx: 28 },
 ];
 
 const WHY_BWSA = [
@@ -87,92 +140,160 @@ export default function HomePageClient({
 
   return (
     <Layout>
-      {/* 1. Hero */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-navy-900">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="/hero/249A9973.jpg"
-            alt="Brain Works Studio Africa production"
-            fill
-            sizes="100vw"
-            className="object-cover object-[center_20%]"
-            priority
-            quality={85}
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-stone-900 via-stone-900/70 to-stone-900/30" />
-          <div className="absolute inset-0 bg-gradient-to-t from-stone-900 via-transparent to-stone-900/40" />
+      {/* 1. Hero — centered editorial headline + concave photo gallery, in the Nhyira style */}
+      <section className="bg-white text-navy-900">
+        <div className="mx-auto max-w-[1100px] px-6 pb-10 pt-28 text-center sm:pt-24">
+          <motion.h1
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+            className="mx-auto max-w-3xl text-navy-900 [text-wrap:balance]"
+            style={{ fontSize: 'clamp(2.45rem, 4.8vw, 3.85rem)', lineHeight: 1.08 }}
+          >
+            <motion.span variants={fadeInUp} className="block font-serif font-normal tracking-[-0.01em]">
+              Photography, film
+            </motion.span>
+            <motion.span variants={fadeInUp} className="block font-sans font-semibold tracking-[-0.03em]">
+              and live production.
+            </motion.span>
+          </motion.h1>
+
+          <motion.p
+            initial="hidden"
+            animate="visible"
+            variants={fadeInUp}
+            className="mx-auto mt-5 max-w-md text-xs leading-relaxed text-gray-500 sm:text-[13px]"
+          >
+            For weddings
+            <span aria-hidden="true" className="mx-1.5 inline-block h-px w-7 align-middle bg-gold-200" />
+            brands and events, told through photography, film and live production.
+          </motion.p>
+
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp} className="mt-7 flex justify-center">
+            <Link
+              href="/contact"
+              className="group inline-flex min-h-[46px] items-center gap-3 whitespace-nowrap rounded-full bg-navy-900 py-1.5 pl-6 pr-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-navy-800 sm:text-sm"
+            >
+              <span>Start a Project</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-white transition-transform group-hover:translate-x-0.5">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+          </motion.div>
         </div>
 
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={staggerContainer}
-          className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-28 text-center"
-        >
-          <div className="max-w-5xl mx-auto">
-            <motion.p variants={fadeInUp} className="mb-6 text-xs sm:text-sm font-semibold uppercase tracking-[0.3em] text-gold-300">
-              African Creative Production Company · Accra, Ghana
-            </motion.p>
+        {/* Concave gallery strip, rolling continuously to the left — real portfolio
+            photos, all seven slots. The track is the same 7-panel sequence
+            twice back to back, sliding exactly half its width so the loop is
+            seamless; the curve transforms cycle every 7 cards, so the wave
+            itself appears to scroll along with the photos. */}
+        {selectedWork.length > 0 && (() => {
+          const panelCount = GALLERY_TRANSFORMS.length;
+          const basePanels = Array.from({ length: panelCount }, (_, index) => ({
+            kind: 'photo' as const,
+            work: selectedWork[index % selectedWork.length],
+          }));
+          const trackPanels = [...basePanels, ...basePanels];
 
-            <motion.h1
-              variants={fadeInUp}
-              className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold text-white mb-10 sm:mb-12 leading-[1.1] tracking-tight"
-            >
-              Photography, film and live production
-              <span className="block mt-1 sm:mt-2 text-gold-300">for weddings, brands and events.</span>
-            </motion.h1>
-
-            <motion.div
-              variants={fadeInUp}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
-            >
-              <Link href="/contact" className="w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  className="group w-full sm:w-auto bg-gold-500 text-white hover:bg-gold-400 border-0 text-base font-bold py-3 pl-10 pr-3 rounded-full shadow-2xl shadow-gold-500/30"
-                >
-                  START A PROJECT
-                  <span className="ml-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/20 transition-transform group-hover:translate-x-0.5">
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </Button>
-              </Link>
-              <Link href="/portfolio" className="w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="group w-full sm:w-auto bg-transparent border-2 border-white/30 text-white hover:text-white hover:bg-white/10 hover:border-white/50 text-base font-bold py-3 pl-10 pr-3 rounded-full"
-                >
-                  VIEW OUR WORK
-                  <span className="ml-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5">
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </Button>
-              </Link>
-            </motion.div>
-
-            {/* 2. Credibility strip — only verified figures (see lib/site-config.ts) */}
-            {VERIFIED_STATS.length > 0 && (
-              <motion.div
-                variants={fadeInUp}
-                className="grid gap-8 mt-20 max-w-3xl mx-auto border-t border-white/10 pt-12"
-                style={{ gridTemplateColumns: `repeat(${VERIFIED_STATS.length}, minmax(0, 1fr))` }}
+          return (
+            <div className="relative w-full overflow-hidden py-4 sm:py-6">
+              <div
+                className="animate-gallery-scroll flex w-max items-center gap-2.5 sm:gap-3.5"
+                style={{ perspective: '920px', perspectiveOrigin: '50% 50%' }}
               >
-                {VERIFIED_STATS.map((stat) => (
-                  <div key={stat.label} className="text-center">
-                    <div className="text-3xl sm:text-5xl font-bold text-white mb-2 tracking-tight">{stat.value}</div>
-                    <div className="text-xs sm:text-sm text-gray-400 uppercase tracking-wider font-medium">{stat.label}</div>
-                  </div>
-                ))}
-              </motion.div>
-            )}
+                {trackPanels.map((panel, i) => {
+                  const slot = i % panelCount;
+                  const t = GALLERY_TRANSFORMS[slot];
+                  const heightClass = GALLERY_HEIGHT_CLASSES[slot];
+                  const key = `${i}-${panel.work.id}`;
+
+                  return (
+                    <div
+                      key={key}
+                      style={{ transform: `rotateY(${t.rotateYDeg}deg) translateZ(${t.translateZPx}px)` }}
+                      className={`group relative shrink-0 w-[150px] sm:w-[200px] lg:w-[235px] overflow-hidden rounded-2xl bg-navy-100 ${heightClass} transition-transform duration-200 hover:brightness-105`}
+                    >
+                      <Link href={`/portfolio/${panel.work.id}`} className="block h-full w-full">
+                        <Image
+                          src={panel.work.imageUrls[0]}
+                          alt={`${panel.work.title} by Brain Works Studio Africa`}
+                          fill
+                          sizes="235px"
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                        {panel.work.type === 'videography' && (
+                          <span className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm">
+                            <Play className="h-3 w-3 translate-x-[1px] fill-white" />
+                          </span>
+                        )}
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 text-left opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                          <p className="truncate font-sans text-xs font-semibold text-white">{panel.work.title}</p>
+                          <p className="truncate text-[11px] text-white/80">{panel.work.category || panel.work.type}</p>
+                        </div>
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* 3-column editorial pillars with hairline dividers */}
+        <div className="mx-auto max-w-[1060px] px-6 pb-16 pt-8 lg:px-10 lg:pb-24">
+          <div className="grid grid-cols-1 divide-y divide-gold-100 md:grid-cols-3 md:divide-x md:divide-y-0">
+            {HERO_PILLARS.map((pillar) => (
+              <div key={pillar.title} className="px-4 py-6 text-center md:px-8 md:py-2">
+                <h2 className="font-sans text-base font-semibold tracking-tight text-navy-900">{pillar.title}</h2>
+                <p className="mx-auto mt-2.5 max-w-[260px] text-xs leading-relaxed text-gray-500">{pillar.description}</p>
+              </div>
+            ))}
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* 3. What We Do */}
-      <section className="py-24 sm:py-28 bg-white">
+      <section className="py-24 sm:py-28 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          {/* Real portfolio frames fanned along a shallow arch above the heading */}
+          {selectedWork.length > 1 && (
+            <div className="relative mx-auto mb-4 hidden h-[200px] w-full max-w-[900px] sm:block">
+              <svg
+                viewBox="0 0 900 260"
+                preserveAspectRatio="xMidYMax meet"
+                className="absolute inset-0 h-full w-full overflow-visible"
+                aria-hidden="true"
+              >
+                <circle cx={ARC_CX} cy={ARC_CY} r={ARC_R} fill="none" stroke="#E6DAC8" strokeWidth="1.5" strokeDasharray="2 8" strokeLinecap="round" />
+              </svg>
+              {selectedWork.slice(0, 6).map((work, index) => {
+                const pos = ARC_POSITIONS[index];
+                if (!pos) return null;
+                return (
+                  <div
+                    key={work.id}
+                    className="absolute overflow-hidden rounded-xl border-[3px] border-white shadow-lg"
+                    style={{
+                      left: `${pos.leftPct}%`,
+                      top: `${pos.topPct}%`,
+                      width: `${5.6 * pos.scale}rem`,
+                      height: `${7.1 * pos.scale}rem`,
+                      transform: `translate(-50%, -50%) rotate(${pos.rotate}deg)`,
+                    }}
+                  >
+                    <Image
+                      src={work.imageUrls[0]}
+                      alt={`${work.title} — ${work.category || work.type} by Brain Works Studio Africa`}
+                      fill
+                      sizes="140px"
+                      className="object-cover"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           <motion.div
             initial="hidden"
             whileInView="visible"

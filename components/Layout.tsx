@@ -98,6 +98,10 @@ export default function RootLayout({ children }: LayoutProps) {
   const [showNavbar, setShowNavbar] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const pathname = usePathname();
+  // The homepage hero is a light cream background (not the dark navy/brown
+  // every other page's hero uses), so the header needs a light variant —
+  // solid cream + dark logo/text — instead of the usual transparent-over-dark look.
+  const isHomeLight = pathname === '/' && lastScrollY <= 80 && !mobileMenuOpen;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -155,9 +159,11 @@ export default function RootLayout({ children }: LayoutProps) {
           }}
           transition={{ duration: 0.3 }}
           className={`fixed top-0 left-0 w-full z-50 transition-colors duration-300 ${
-            pathname !== '/' || lastScrollY > 80 || mobileMenuOpen
-              ? 'bg-navy-900/95 backdrop-blur-md'
-              : 'bg-transparent'
+            isHomeLight
+              ? 'bg-white'
+              : pathname !== '/' || lastScrollY > 80 || mobileMenuOpen
+                ? 'bg-navy-900/95 backdrop-blur-md'
+                : 'bg-transparent'
           }`}
         >
           <div className="max-w-[95%] mx-auto px-4 sm:px-6">
@@ -169,7 +175,7 @@ export default function RootLayout({ children }: LayoutProps) {
                   transition={{ duration: 0.3, type: 'spring' }}
                 >
                   <Image
-                    src="/logo-white.png"
+                    src={isHomeLight ? '/logo-color.png' : '/logo-white.png'}
                     alt="Brain Works Studio Africa"
                     width={112}
                     height={48}
@@ -196,8 +202,8 @@ export default function RootLayout({ children }: LayoutProps) {
                       aria-current={isActive(pathname, item.href) ? 'page' : undefined}
                       className={`text-xs font-medium uppercase tracking-wider transition-colors duration-300 ${
                         isActive(pathname, item.href)
-                          ? 'text-gold-300'
-                          : 'text-white/80 hover:text-white'
+                          ? isHomeLight ? 'text-gold-600' : 'text-gold-300'
+                          : isHomeLight ? 'text-navy-700 hover:text-navy-900' : 'text-white/80 hover:text-white'
                       }`}
                     >
                       {item.label}
@@ -214,20 +220,20 @@ export default function RootLayout({ children }: LayoutProps) {
 
                 {/* User Auth Section */}
                 {user ? (
-                  <div className="flex items-center space-x-6 ml-2 pl-6 border-l border-white/15">
+                  <div className={`flex items-center space-x-6 ml-2 pl-6 border-l ${isHomeLight ? 'border-navy-900/15' : 'border-white/15'}`}>
                     <motion.div variants={navLinkVariants} whileHover="hover" whileTap="tap">
-                      <Link href="/dashboard" className="text-xs font-medium text-white/80 hover:text-white uppercase tracking-wider transition-colors">
+                      <Link href="/dashboard" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-navy-700 hover:text-navy-900' : 'text-white/80 hover:text-white'}`}>
                         Dashboard
                       </Link>
                     </motion.div>
                     <motion.div variants={navLinkVariants} whileHover="hover" whileTap="tap">
-                      <Link href="/bookings" className="text-xs font-medium text-white/80 hover:text-white uppercase tracking-wider transition-colors">
+                      <Link href="/bookings" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-navy-700 hover:text-navy-900' : 'text-white/80 hover:text-white'}`}>
                         Bookings
                       </Link>
                     </motion.div>
                     {isAdmin && (
                       <motion.div variants={navLinkVariants} whileHover="hover" whileTap="tap">
-                        <Link href="/admin" className="text-xs font-medium text-gold-400 hover:text-gold-300 uppercase tracking-wider transition-colors">
+                        <Link href="/admin" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-gold-600 hover:text-gold-700' : 'text-gold-400 hover:text-gold-300'}`}>
                           Admin
                         </Link>
                       </motion.div>
@@ -236,7 +242,7 @@ export default function RootLayout({ children }: LayoutProps) {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-xs text-white hover:text-white/80 hover:bg-gold-600 uppercase tracking-wider"
+                        className={`text-xs hover:bg-gold-600 uppercase tracking-wider ${isHomeLight ? 'text-navy-900 hover:text-white' : 'text-white hover:text-white/80'}`}
                         onClick={signOut}
                       >
                         <LogOut className="h-3 w-3 mr-2" />
@@ -245,7 +251,7 @@ export default function RootLayout({ children }: LayoutProps) {
                     </motion.div>
                   </div>
                 ) : (
-                  <Link href="/auth/login" className="text-xs font-medium text-white/60 hover:text-white uppercase tracking-wider transition-colors">
+                  <Link href="/auth/login" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-navy-500 hover:text-navy-900' : 'text-white/60 hover:text-white'}`}>
                     Client Login
                   </Link>
                 )}
@@ -266,7 +272,11 @@ export default function RootLayout({ children }: LayoutProps) {
                   aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                   aria-expanded={mobileMenuOpen}
                 >
-                  {mobileMenuOpen ? <X className="h-6 w-6 text-white" /> : <Menu className="h-6 w-6 text-white" />}
+                  {mobileMenuOpen ? (
+                    <X className={`h-6 w-6 ${isHomeLight ? 'text-navy-900' : 'text-white'}`} />
+                  ) : (
+                    <Menu className={`h-6 w-6 ${isHomeLight ? 'text-navy-900' : 'text-white'}`} />
+                  )}
                 </motion.button>
               </div>
             </div>
