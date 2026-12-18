@@ -92,14 +92,18 @@ const GALLERY_HEIGHT_CLASSES = [
   'lg:h-[330px] h-[255px]',
   'lg:h-[370px] h-[270px]',
 ];
+// translateZ is deliberately small — with perspective, a positive translateZ
+// magnifies a card's painted size without pushing its flex siblings out of
+// the way, so anything much larger than this starts visually overlapping
+// the cards next to it.
 const GALLERY_TRANSFORMS = [
-  { rotateYDeg: 26, translateZPx: 28 },
-  { rotateYDeg: 17, translateZPx: 14 },
-  { rotateYDeg: 9, translateZPx: 4 },
+  { rotateYDeg: 22, translateZPx: 0 },
+  { rotateYDeg: 14, translateZPx: 0 },
+  { rotateYDeg: 7, translateZPx: 0 },
   { rotateYDeg: 0, translateZPx: 0 },
-  { rotateYDeg: -9, translateZPx: 4 },
-  { rotateYDeg: -17, translateZPx: 14 },
-  { rotateYDeg: -26, translateZPx: 28 },
+  { rotateYDeg: -7, translateZPx: 0 },
+  { rotateYDeg: -14, translateZPx: 0 },
+  { rotateYDeg: -22, translateZPx: 0 },
 ];
 
 const WHY_BWSA = [
@@ -189,17 +193,28 @@ export default function HomePageClient({
             itself appears to scroll along with the photos. */}
         {selectedWork.length > 0 && (() => {
           const panelCount = GALLERY_TRANSFORMS.length;
-          const basePanels = Array.from({ length: panelCount }, (_, index) => ({
-            kind: 'photo' as const,
-            work: selectedWork[index % selectedWork.length],
-          }));
+          const n = selectedWork.length;
+          const basePanels = Array.from({ length: panelCount }, (_, index) => {
+            let photoIndex = index % n;
+            // The track is this sequence twice back to back, so slot 0 of the
+            // second copy sits right next to the last slot of the first copy —
+            // if both landed on the same photo (guaranteed once panelCount > n
+            // and panelCount divides evenly by n) the loop reads as "restarting"
+            // instead of continuing. Re-point the last slot to the photo
+            // furthest away in the cycle (not just "the next one"), so the
+            // repeat it's forced into isn't sitting next to its other copy.
+            if (index === panelCount - 1 && n > 1 && photoIndex === 0) {
+              photoIndex = Math.floor(n / 2);
+            }
+            return { kind: 'photo' as const, work: selectedWork[photoIndex] };
+          });
           const trackPanels = [...basePanels, ...basePanels];
 
           return (
             <div className="relative w-full overflow-hidden py-4 sm:py-6">
               <div
-                className="animate-gallery-scroll flex w-max items-center gap-2.5 sm:gap-3.5"
-                style={{ perspective: '920px', perspectiveOrigin: '50% 50%' }}
+                className="animate-gallery-scroll flex w-max items-center"
+                style={{ perspective: '2600px', perspectiveOrigin: '50% 50%' }}
               >
                 {trackPanels.map((panel, i) => {
                   const slot = i % panelCount;
@@ -211,7 +226,12 @@ export default function HomePageClient({
                     <div
                       key={key}
                       style={{ transform: `rotateY(${t.rotateYDeg}deg) translateZ(${t.translateZPx}px)` }}
-                      className={`group relative shrink-0 w-[150px] sm:w-[200px] lg:w-[235px] overflow-hidden rounded-2xl bg-navy-100 ${heightClass} transition-transform duration-200 hover:brightness-105`}
+                      // Spacing is a trailing margin (not a flex `gap`) so every
+                      // panel — including the last of each copy — occupies the
+                      // exact same width-plus-gap share. That makes the track's
+                      // total width an exact multiple of one copy's width, so
+                      // translateX(-50%) lands precisely on the seam with no jump.
+                      className={`group relative shrink-0 w-[150px] sm:w-[200px] lg:w-[235px] mr-4 sm:mr-5 overflow-hidden rounded-2xl bg-navy-100 ${heightClass} transition-transform duration-200 hover:brightness-105`}
                     >
                       <Link href={`/portfolio/${panel.work.id}`} className="block h-full w-full">
                         <Image
