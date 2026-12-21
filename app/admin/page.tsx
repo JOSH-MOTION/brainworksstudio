@@ -89,7 +89,7 @@ export default function AdminDashboard() {
 
   if (loading || loadingStats) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gold-50 to-coral-50 dark:from-gray-900 dark:to-gray-800">
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900">
         <div className="text-center">
           <motion.div
             animate={{ rotate: 360 }}
@@ -107,7 +107,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className={`min-h-screen ${theme === 'dark' ? 'bg-gray-900 text-gray-100' : 'bg-gold-50 text-gray-900'} transition-colors duration-300`}>
+    <div className={`min-h-screen ${theme === 'dark' ? 'bg-gray-900 text-gray-100' : 'bg-white text-gray-900'} transition-colors duration-300`}>
       <motion.header
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}

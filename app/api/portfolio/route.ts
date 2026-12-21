@@ -1,8 +1,10 @@
 import { NextResponse, NextRequest } from 'next/server';
+import crypto from 'crypto';
 import { adminDb, adminAuth } from '@/lib/firebase-admin';
 import { uploadToImageKit } from '@/lib/imagekit';
 import { PortfolioItem } from '@/types';
 import { isAdminRequest, withPinAccess } from '@/lib/portfolio-access';
+import { getCreativeByUid } from '@/lib/creatives-server';
 import { Query, CollectionReference, DocumentData } from 'firebase-admin/firestore';
 
 export const dynamic = 'force-dynamic';
@@ -71,15 +73,24 @@ export async function GET(request: NextRequest) {
         createdBy: data.createdBy || '',
         clientId: data.clientId || null,
         pin: data.pin || data.downloadPin || null,
+        published: data.published !== false,
+        showOnCompanyPortfolio: data.showOnCompanyPortfolio !== false,
       } as PortfolioItem;
     });
 
-    portfolioItems.sort((a, b) => (a.featured === b.featured ? 0 : a.featured ? -1 : 1));
-    console.log(`GET /api/portfolio: Returning ${portfolioItems.length} items`);
-
     // PINs go to verified admins only, and admin responses must never be cached publicly.
     const isAdmin = await isAdminRequest(request);
-    return NextResponse.json(portfolioItems.map((item) => withPinAccess(item, isAdmin)), {
+    // A creative's own unpublished drafts (or items they've kept off the
+    // company portfolio) are only visible to admins or via the dedicated
+    // /api/creatives/me/portfolio endpoint — never through this general list.
+    const visibleItems = isAdmin
+      ? portfolioItems
+      : portfolioItems.filter((item) => item.published !== false && item.showOnCompanyPortfolio !== false);
+
+    visibleItems.sort((a, b) => (a.featured === b.featured ? 0 : a.featured ? -1 : 1));
+    console.log(`GET /api/portfolio: Returning ${visibleItems.length} items`);
+
+    return NextResponse.json(visibleItems.map((item) => withPinAccess(item, isAdmin)), {
       headers: {
         'Cache-Control': isAdmin ? 'private, no-store' : 'public, max-age=60, stale-while-revalidate=300',
       },
@@ -116,8 +127,12 @@ export async function POST(request: NextRequest) {
 
     const userDoc = await adminDb.collection('users').doc(decodedToken.uid).get();
     const userData = userDoc.data();
-    if (!userData?.role || userData.role !== 'admin') {
-      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
+    const isAdmin = userData?.role === 'admin';
+    // Non-admins may still create a portfolio item if they're an active
+    // creative — it's just always attributed to (and only editable by) them.
+    const creativeProfile = isAdmin ? null : await getCreativeByUid(decodedToken.uid);
+    if (!isAdmin && !creativeProfile?.active) {
+      return NextResponse.json({ error: 'Admin or creative access required' }, { status: 403 });
     }
 
     const formData = await request.formData();
@@ -137,6 +152,14 @@ export async function POST(request: NextRequest) {
     const thumbnail = formData.get('thumbnail') as File | null;
     const videoUrl = formData.get('videoUrl') as string | null;
     const thumbnailUrl = formData.get('imageUrls') as string | null;
+    // Creative-ecosystem fields — meaningless to legacy admin uploads, so
+    // all three are optional and default to the pre-existing behavior.
+    const driveUrl = (formData.get('driveUrl') as string | null)?.trim() || null;
+    const date = (formData.get('date') as string | null)?.trim() || null;
+    const published = formData.has('published') ? formData.get('published') === 'true' : true;
+    const showOnCompanyPortfolio = formData.has('showOnCompanyPortfolio')
+      ? formData.get('showOnCompanyPortfolio') === 'true'
+      : true;
 
     if (!title?.trim()) {
       return NextResponse.json({ error: 'Title is required' }, { status: 400 });
@@ -148,11 +171,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Category is required' }, { status: 400 });
     }
 
-    // PIN validation
-    const finalPin = pin || downloadPin;
-    if (!finalPin || finalPin.length < 4) {
-      return NextResponse.json({ error: 'PIN is required (at least 4 characters)' }, { status: 400 });
-    }
+    // PIN validation — client-delivery galleries need one, but a creative
+    // publishing a portfolio piece (not a client download) shouldn't have to
+    // think about it, so we generate one silently when it's left blank.
+    const finalPin = pin || downloadPin || crypto.randomBytes(3).toString('hex');
 
     if (type === 'photography' && (!files || files.length === 0)) {
       return NextResponse.json({ error: 'At least one image is required for photography' }, { status: 400 });
@@ -235,6 +257,10 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date().toISOString(),
       createdBy: decodedToken.uid,
       clientId: clientId || null,
+      driveUrl,
+      date,
+      published,
+      showOnCompanyPortfolio,
     };
 
     console.log('POST /api/portfolio: Creating portfolio item:', {

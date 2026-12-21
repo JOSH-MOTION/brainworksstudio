@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import Layout from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,7 @@ interface PortfolioPageClientProps {
 }
 
 export default function PortfolioPageClient({ initialItems }: PortfolioPageClientProps) {
+  const router = useRouter();
   const [portfolioItems] = useState<PortfolioItem[]>(initialItems);
   const [filteredItems, setFilteredItems] = useState<PortfolioItem[]>(initialItems);
   // getPortfolioItems() already sorts featured-first, so the first item with
@@ -391,6 +393,18 @@ export default function PortfolioPageClient({ initialItems }: PortfolioPageClien
                               <p className="text-[9px] font-semibold text-white/60 sm:text-xs">{year}</p>
                             </div>
                             <h3 className="font-serif text-xs leading-snug text-white sm:text-xl">{item.title}</h3>
+                            {item.creative && (
+                              <button
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  router.push(`/creatives/${item.creative!.slug}`);
+                                }}
+                                className="mt-1 block text-[10px] font-medium text-gold-300 hover:text-gold-200 hover:underline sm:text-xs"
+                              >
+                                by {item.creative.displayName}
+                              </button>
+                            )}
                             <motion.div
                               variants={cardRevealVariants}
                               className="mt-1.5 hidden items-center gap-1.5 text-sm font-medium text-white sm:mt-3 sm:flex"

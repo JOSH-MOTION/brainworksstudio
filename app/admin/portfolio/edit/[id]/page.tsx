@@ -255,7 +255,7 @@ export default function EditPortfolio({ params }: { params: { id: string } }) {
   if (loading) {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center bg-gold-50">
+        <div className="min-h-screen flex items-center justify-center bg-white">
           <div className="text-center">
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-coral-500 mx-auto"></div>
             <p className="mt-4 text-sm text-navy-900">Loading...</p>
@@ -268,7 +268,7 @@ export default function EditPortfolio({ params }: { params: { id: string } }) {
   if (error && !item) {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center bg-gold-50">
+        <div className="min-h-screen flex items-center justify-center bg-white">
           <div className="text-center">
             <p className="text-red-600 text-sm">{error}</p>
             <Button
@@ -291,7 +291,7 @@ export default function EditPortfolio({ params }: { params: { id: string } }) {
         initial="hidden"
         animate="visible"
         variants={formVariants}
-        className="py-8 bg-gold-50 min-h-screen"
+        className="py-8 bg-white min-h-screen"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div

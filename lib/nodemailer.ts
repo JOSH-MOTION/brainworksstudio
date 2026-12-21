@@ -52,6 +52,37 @@ export const sendBookingConfirmation = async (userEmail: string, bookingDetails:
   await transporter.sendMail(mailOptions);
 };
 
+export const sendCreativeInvitation = async (
+  email: string,
+  inviteUrl: string,
+  invitedByName: string
+) => {
+  const transporter = createTransporter();
+
+  const mailOptions = {
+    from: process.env.SMTP_USER,
+    to: email,
+    subject: "You're invited — Brain Works Studio Africa Creative Platform",
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #1A3050;">You're invited to join Brain Works Studio Africa</h2>
+        <p>${escapeHtml(invitedByName)} has invited you to create your Brain Works Studio Africa creative account —
+          your own professional profile, portfolio page, and private dashboard, connected to the main company portfolio.</p>
+        <div style="margin: 28px 0;">
+          <a href="${inviteUrl}" style="background: #B68B35; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block;">
+            Set Up Your Account
+          </a>
+        </div>
+        <p style="color: #5c5c5c; font-size: 13px;">This link is unique to ${escapeHtml(email)} and expires in 7 days.
+          If you weren't expecting this invitation, you can safely ignore this email.</p>
+        <p>Best regards,<br>Brain Works Studio Africa</p>
+      </div>
+    `,
+  };
+
+  await transporter.sendMail(mailOptions);
+};
+
 export const sendBookingStatusUpdate = async (userEmail: string, status: string, bookingDetails: any) => {
   const transporter = createTransporter();
   

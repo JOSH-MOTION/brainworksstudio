@@ -56,30 +56,6 @@ const logoVariants: Variants = {
   },
 };
 
-const teamContentVariants: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: (index: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.3, delay: index * 0.1, ease: 'easeOut' },
-  }),
-};
-
-const socialIconVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.8 },
-  visible: (index: number) => ({
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.2, delay: index * 0.05, type: 'spring', stiffness: 200, damping: 10 },
-  }),
-  hover: { scale: 1.3, rotate: 8, transition: { duration: 0.2, type: 'spring', stiffness: 300 } },
-};
-
-const badgeVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.8 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.3, type: 'spring', stiffness: 200 } },
-};
-
 const statVariants: Variants = {
   hidden: { opacity: 0, scale: 0.95 },
   visible: (index: number) => ({
@@ -194,7 +170,7 @@ export default function AboutPageClient() {
   return (
     <Layout>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-gold-50 to-gold-100 py-12 md:py-24">
+      <section className="relative bg-white py-12 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             variants={heroContentVariants}
@@ -258,7 +234,7 @@ export default function AboutPageClient() {
             className="grid grid-cols-1 md:grid-cols-2 gap-8"
           >
             <motion.div variants={cardVariants}>
-              <Card className="bg-gold-50 border border-gold-200 shadow-sm">
+              <Card className="bg-white border border-gold-200 shadow-sm">
                 <CardContent className="p-6">
                   <h3 className="text-xl font-semibold text-navy-900 mb-2">Our Mission</h3>
                   <p className="text-gray-600">
@@ -268,7 +244,7 @@ export default function AboutPageClient() {
               </Card>
             </motion.div>
             <motion.div variants={cardVariants}>
-              <Card className="bg-gold-50 border border-gold-200 shadow-sm">
+              <Card className="bg-white border border-gold-200 shadow-sm">
                 <CardContent className="p-6">
                   <h3 className="text-xl font-semibold text-navy-900 mb-2">Our Vision</h3>
                   <p className="text-gray-600">
@@ -282,7 +258,7 @@ export default function AboutPageClient() {
       </section>
 
       {/* Values Section */}
-      <section className="py-12 bg-gradient-to-br from-gold-50 to-gold-100">
+      <section className="py-12 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             variants={sectionVariants}
@@ -320,111 +296,89 @@ export default function AboutPageClient() {
       </section>
 
       {/* Team Section */}
-      <section id="team" className="py-12 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="team" className="py-16 sm:py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            className="text-center mb-12"
-            custom={0}
-            variants={cardVariants}
+            variants={sectionVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
+            className="mb-9 sm:mb-10"
           >
-            <h2 className="font-serif text-3xl font-bold text-navy-900 mb-4">Meet Our Team</h2>
-            <p className="text-gray-600 max-w-lg mx-auto">
-              Our dedicated creatives bring years of expertise to every project.
-            </p>
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[0.96] text-navy-900 uppercase">
+              A team of
+              <br />
+              creative storytellers
+            </h2>
           </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {teamMembers.map((member, index) => (
               <motion.div
                 key={member.name}
                 custom={index}
                 variants={cardVariants}
-                whileHover="hover"
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
+                className="min-w-0"
               >
-                <Card className="bg-white rounded-2xl shadow-lg border border-gold-200 hover:border-gold-400 hover:shadow-xl transition-all overflow-hidden">
-                  <CardContent className="p-6 text-center">
-                    <motion.div
-                      className="w-28 h-28 mx-auto mb-4 relative rounded-full overflow-hidden border-4 border-gold-200"
-                      whileHover={{ scale: 1.1, rotate: 4 }}
-                      transition={{ type: 'spring', stiffness: 200, damping: 10 }}
-                    >
-                      <Image
-                        src={member.profileImageUrl}
-                        alt={member.name}
-                        fill
-                        className="object-cover"
-                        sizes="112px"
-                        onError={(e) => {
-                          console.error(`Failed to load image for ${member.name}`);
-                          e.currentTarget.src = '/placeholder-team.jpg';
-                        }}
-                      />
-                    </motion.div>
-                    <motion.h3
-                      custom={0}
-                      variants={teamContentVariants}
-                      className="text-xl font-bold text-navy-900 mb-1"
-                    >
-                      {member.name}
-                    </motion.h3>
-                    <motion.p
-                      custom={1}
-                      variants={teamContentVariants}
-                      className="text-gold-600 text-sm font-semibold mb-2"
-                    >
-                      {member.position}
-                    </motion.p>
-                    <motion.div
-                      custom={2}
-                      variants={badgeVariants}
-                      className="inline-block bg-gold-100 text-navy-900 text-xs font-medium px-3 py-1 rounded-full mb-3"
-                    >
-                      {member.years} Years of Experience
-                    </motion.div>
-                    <motion.p
-                      custom={3}
-                      variants={teamContentVariants}
-                      className="text-gray-600 text-sm mb-4"
-                    >
-                      {member.description}
-                    </motion.p>
-                    <motion.div
-                      custom={4}
-                      variants={teamContentVariants}
-                      className="flex justify-center gap-4"
-                    >
-                      {member.socials.map((social, socialIndex) => (
-                        <motion.a
-                          key={socialIndex}
-                          href={social.url}
-                          aria-label={` on ${social.platform}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          custom={socialIndex}
-                          variants={socialIconVariants}
-                          whileHover="hover"
-                          initial="hidden"
-                          animate="visible"
-                        >
-                          <social.icon className="h-6 w-6 text-gold-600 hover:text-gold-800 transition-colors" />
-                        </motion.a>
-                      ))}
-                    </motion.div>
-                  </CardContent>
-                </Card>
+                <div className="relative w-full aspect-[1/1.04] bg-white overflow-hidden rounded-[0_17px_10px_10px]">
+                  <Image
+                    src={member.profileImageUrl}
+                    alt={member.name}
+                    fill
+                    className="object-cover object-top"
+                    sizes="(max-width: 1024px) 50vw, 25vw"
+                    onError={(e) => {
+                      e.currentTarget.src = '/placeholder-team.jpg';
+                    }}
+                  />
+                </div>
+                <p className="text-xs font-bold text-navy-900 mt-2.5 truncate">{member.name}</p>
+                <p className="text-[11px] text-gray-500">{member.position}</p>
+                {member.socials.length > 0 && (
+                  <div className="flex items-center gap-2 mt-1.5">
+                    {member.socials.map((social, i) => (
+                      <a
+                        key={i}
+                        href={social.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${member.name} on ${social.platform}`}
+                        className="text-gray-400 hover:text-gold-600 transition-colors"
+                      >
+                        <social.icon className="h-3.5 w-3.5" />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </motion.div>
             ))}
           </div>
+
+          <motion.div
+            variants={sectionVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="text-center mt-10"
+          >
+            <p className="text-gray-600 mb-4">
+              Beyond our core team, a growing network of creatives shoots and produces under the Brain Works
+              Studio Africa banner — each with their own portfolio.
+            </p>
+            <Link href="/creatives">
+              <Button variant="outline" className="border-gold-500 text-gold-600 hover:bg-gold-50">
+                Meet our creatives
+              </Button>
+            </Link>
+          </motion.div>
         </div>
       </section>
 
       {/* Clients & Partners Section */}
-      <section className="py-12 bg-gradient-to-br from-gold-50 to-gold-100">
+      <section className="py-12 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             variants={sectionVariants}
@@ -527,7 +481,7 @@ export default function AboutPageClient() {
       )}
 
       {/* Service Areas Section */}
-      <section className="py-12 bg-gradient-to-br from-gold-50 to-gold-100">
+      <section className="py-12 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             variants={sectionVariants}

@@ -116,7 +116,7 @@ export default function SignupPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-gold-50 to-white">
+      <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-white">
         <motion.div
           variants={formVariants}
           initial="hidden"
@@ -183,7 +183,7 @@ export default function SignupPage() {
                         </button>
                       </div>
                     ) : (
-                      <div className="w-24 h-24 rounded-full bg-gold-50 flex items-center justify-center border-4 border-gold-200">
+                      <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center border-4 border-gold-200">
                         <Camera className="h-8 w-8 text-gold-400" />
                       </div>
                     )}

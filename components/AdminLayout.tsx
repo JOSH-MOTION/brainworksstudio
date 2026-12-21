@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { Camera, LogOut, Menu, Calendar, Users, Settings, Folder, FileText, DollarSign, Star, User, MessageSquare } from 'lucide-react';
+import { Camera, LogOut, Menu, Calendar, Users, Settings, Folder, FileText, DollarSign, Star, User, MessageSquare, UserCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
@@ -96,6 +96,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   { href: '/admin', label: 'Dashboard', icon: Settings },
                   { href: '/admin/bookings', label: 'Bookings', icon: Calendar },
                   { href: '/admin/portfolio', label: 'Portfolio', icon: Folder },
+                  { href: '/admin/creatives', label: 'Creatives', icon: UserCircle2 },
                   { href: '/admin/blog', label: 'Blog', icon: FileText },
                   { href: '/admin/pricing', label: 'Pricing', icon: DollarSign },
                   { href: '/admin/pricing-categories', label: 'Pricing Categories', icon: DollarSign },
@@ -163,6 +164,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                       { href: '/admin', label: 'Dashboard', icon: Settings },
                       { href: '/admin/bookings', label: 'Bookings', icon: Calendar },
                       { href: '/admin/portfolio', label: 'Portfolio', icon: Folder },
+                      { href: '/admin/creatives', label: 'Creatives', icon: UserCircle2 },
                       { href: '/admin/blog', label: 'Blog', icon: FileText },
                       { href: '/admin/pricing', label: 'Pricing', icon: DollarSign },
                       { href: '/admin/reviews', label: 'Reviews', icon: Star },

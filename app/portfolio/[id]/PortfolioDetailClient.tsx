@@ -404,8 +404,16 @@ export default function PortfolioDetailClient({
                 {formatDate(item.createdAt)}
               </p>
               {item.clientName && (
-                <p className="text-base md:text-lg mb-8 text-white/80">
+                <p className="text-base md:text-lg mb-2 text-white/80">
                   Client: {item.clientName}
+                </p>
+              )}
+              {item.creative && (
+                <p className="text-base md:text-lg mb-8 text-white/80">
+                  By{' '}
+                  <Link href={`/creatives/${item.creative.slug}`} className="underline hover:text-gold-300">
+                    {item.creative.displayName}
+                  </Link>
                 </p>
               )}
               <Button

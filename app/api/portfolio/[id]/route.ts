@@ -3,6 +3,40 @@ import { NextResponse, NextRequest } from 'next/server';
 import { adminDb, adminAuth } from '@/lib/firebase-admin';
 import { uploadToImageKit } from '@/lib/imagekit';
 import { isAdminRequest, withPinAccess } from '@/lib/portfolio-access';
+import { getCreativeByUid } from '@/lib/creatives-server';
+
+/**
+ * Admins may act on any item; a creative may only act on items they created.
+ * Shared by PUT and DELETE below so both enforce ownership identically.
+ */
+async function authorizeWrite(
+  request: NextRequest,
+  existingCreatedBy: string
+): Promise<{ uid: string } | NextResponse> {
+  if (!adminAuth || !adminDb) {
+    return NextResponse.json({ error: 'Service temporarily unavailable' }, { status: 503 });
+  }
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return NextResponse.json({ error: 'Authorization header required' }, { status: 401 });
+  }
+  const token = authHeader.split('Bearer ')[1];
+  let decodedToken;
+  try {
+    decodedToken = await adminAuth.verifyIdToken(token);
+  } catch {
+    return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
+  }
+  const userDoc = await adminDb.collection('users').doc(decodedToken.uid).get();
+  if (userDoc.data()?.role === 'admin') {
+    return { uid: decodedToken.uid };
+  }
+  if (decodedToken.uid === existingCreatedBy) {
+    const creative = await getCreativeByUid(decodedToken.uid);
+    if (creative?.active) return { uid: decodedToken.uid };
+  }
+  return NextResponse.json({ error: 'You do not have permission to modify this item' }, { status: 403 });
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -35,10 +69,19 @@ export async function GET(
       createdAt: data?.createdAt?.toDate?.()?.toISOString() || data?.createdAt || new Date().toISOString(),
       updatedAt: data?.updatedAt?.toDate?.()?.toISOString() || data?.updatedAt || new Date().toISOString(),
       pin: data?.pin || data?.downloadPin || null, // Map pin or downloadPin for consistency
+      published: data?.published !== false,
     };
 
     // PINs go to verified admins only (lib/portfolio-access.ts).
     const isAdmin = await isAdminRequest(request);
+    // An unpublished item (a creative's draft) is only visible to an admin
+    // or the creative who owns it — never to the public, even by direct ID.
+    if (!item.published && !isAdmin) {
+      const auth = await authorizeWrite(request, data?.createdBy || '').catch(() => null);
+      if (!auth || auth instanceof NextResponse) {
+        return NextResponse.json({ error: 'Portfolio item not found' }, { status: 404 });
+      }
+    }
     return NextResponse.json(withPinAccess(item, isAdmin), {
       headers: { 'Cache-Control': 'private, no-store' },
     });
@@ -110,42 +153,22 @@ export async function PUT(
       return NextResponse.json({ error: 'Service temporarily unavailable' }, { status: 503 });
     }
 
-    // Admin authentication
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      console.error('PUT /api/portfolio/[id]: Missing authorization header');
-      return NextResponse.json({ error: 'Authorization header required' }, { status: 401 });
-    }
-
-    const token = authHeader.split('Bearer ')[1];
-    let decodedToken;
-    try {
-      decodedToken = await adminAuth.verifyIdToken(token);
-    } catch (error) {
-      console.error('PUT /api/portfolio/[id]: Token verification failed:', error);
-      return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
-    }
-
-    const userDoc = await adminDb.collection('users').doc(decodedToken.uid).get();
-    const userData = userDoc.data();
-    if (!userData?.role || userData.role !== 'admin') {
-      console.error('PUT /api/portfolio/[id]: User is not admin');
-      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
-    }
-
     const { id } = params;
-    const formData = await request.formData();
-    
-    // Get existing document first
+
+    // Fetch the existing doc first — ownership (not just role) decides access.
     const docRef = adminDb.collection('portfolio').doc(id);
     const doc = await docRef.get();
-    
+
     if (!doc.exists) {
       console.error(`PUT /api/portfolio/${id}: Portfolio item not found`);
       return NextResponse.json({ error: 'Portfolio item not found' }, { status: 404 });
     }
 
     const existingData = doc.data();
+    const auth = await authorizeWrite(request, existingData?.createdBy || '');
+    if (auth instanceof NextResponse) return auth;
+
+    const formData = await request.formData();
     const updateData: any = {
       updatedAt: new Date().toISOString(),
     };
@@ -203,6 +226,20 @@ export async function PUT(
     if (formData.has('videoUrl')) {
       const videoUrl = (formData.get('videoUrl') as string).trim();
       updateData.videoUrl = videoUrl || null;
+    }
+    if (formData.has('driveUrl')) {
+      const driveUrl = (formData.get('driveUrl') as string).trim();
+      updateData.driveUrl = driveUrl || null;
+    }
+    if (formData.has('date')) {
+      const dateValue = (formData.get('date') as string).trim();
+      updateData.date = dateValue || null;
+    }
+    if (formData.has('published')) {
+      updateData.published = formData.get('published') === 'true';
+    }
+    if (formData.has('showOnCompanyPortfolio')) {
+      updateData.showOnCompanyPortfolio = formData.get('showOnCompanyPortfolio') === 'true';
     }
 
     // Handle file uploads - APPEND to existing files
@@ -306,28 +343,6 @@ export async function DELETE(
       return NextResponse.json({ error: 'Service temporarily unavailable' }, { status: 503 });
     }
 
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      console.error('DELETE /api/portfolio/[id]: Missing authorization header');
-      return NextResponse.json({ error: 'Authorization header required' }, { status: 401 });
-    }
-
-    const token = authHeader.split('Bearer ')[1];
-    let decodedToken;
-    try {
-      decodedToken = await adminAuth.verifyIdToken(token);
-    } catch (error) {
-      console.error('DELETE /api/portfolio/[id]: Token verification failed:', error);
-      return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
-    }
-
-    const userDoc = await adminDb.collection('users').doc(decodedToken.uid).get();
-    const userData = userDoc.data();
-    if (!userData?.role || userData.role !== 'admin') {
-      console.error('DELETE /api/portfolio/[id]: User is not admin');
-      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
-    }
-
     const { id } = params;
     console.log(`DELETE /api/portfolio/${id}: Attempting to delete portfolio item`);
 
@@ -340,6 +355,8 @@ export async function DELETE(
     }
 
     const data = doc.data();
+    const auth = await authorizeWrite(request, data?.createdBy || '');
+    if (auth instanceof NextResponse) return auth;
     const imageUrls = data?.imageUrls || [];
     const videoUrl = data?.videoUrl || null;
 

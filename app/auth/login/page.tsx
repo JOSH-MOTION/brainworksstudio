@@ -63,7 +63,7 @@ export default function LoginPage() {
   // Show loading screen during auth state check or redirect
   if (authLoading || (user && !isResetMode)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gold-50 to-white">
+      <div className="min-h-screen flex items-center justify-center bg-white">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -125,7 +125,7 @@ export default function LoginPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-gold-50 to-white">
+      <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-white">
         <motion.div
           variants={formVariants}
           initial="hidden"
@@ -256,7 +256,7 @@ export default function LoginPage() {
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="text-gold-600 text-sm bg-gold-50 p-3 rounded-md"
+                      className="text-gold-600 text-sm bg-white border border-gold-200 p-3 rounded-md"
                     >
                       {success}
                     </motion.div>

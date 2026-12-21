@@ -375,7 +375,7 @@ export default function HomePageClient({
                     key={work.id}
                     index={index}
                     accent={false}
-                    className="mb-6 break-inside-avoid overflow-hidden rounded-3xl bg-gold-50 text-navy-900"
+                    className="mb-6 break-inside-avoid overflow-hidden rounded-3xl bg-white text-navy-900"
                   >
                     <Link href={`/portfolio/${work.id}`} className="block">
                       <div className="relative aspect-[3/4] overflow-hidden">
@@ -387,8 +387,8 @@ export default function HomePageClient({
                           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/10 via-40% to-black/20" />
-                        {/* Fades the photo into the cream footer below instead of a hard seam */}
-                        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-gold-50 to-transparent" />
+                        {/* Fades the photo into the white footer below instead of a hard seam */}
+                        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white to-transparent" />
                         <div className="absolute inset-x-5 top-5 flex items-start justify-between gap-3">
                           <div>
                             <p className="text-xs font-bold uppercase tracking-wider text-gold-300">{work.category || work.type}</p>

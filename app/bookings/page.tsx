@@ -169,7 +169,7 @@ export default function UserBookingsPage() {
         initial="hidden"
         animate="visible"
         variants={sectionVariants}
-        className="relative min-h-[30vh] flex items-center justify-center bg-gold-50"
+        className="relative min-h-[30vh] flex items-center justify-center bg-white"
       >
         <motion.div
           variants={heroContentVariants}
@@ -224,7 +224,7 @@ export default function UserBookingsPage() {
               whileInView="visible"
               viewport={{ once: true }}
             >
-              <Card className="bg-gold-50 border-coral-100 rounded-xl shadow-sm">
+              <Card className="bg-white border-coral-100 rounded-xl shadow-sm">
                 <CardContent className="p-4 text-center">
                   <div className={`text-xl font-bold ${stat.color}`}>{stat.number}</div>
                   <div className="text-xs text-gray-600">{stat.label}</div>
@@ -242,7 +242,7 @@ export default function UserBookingsPage() {
           whileInView="visible"
           viewport={{ once: true }}
         >
-          <Card className="bg-gold-50 border-coral-100 rounded-xl shadow-sm mb-6">
+          <Card className="bg-white border-coral-100 rounded-xl shadow-sm mb-6">
             <CardContent className="p-4">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="flex-1">
@@ -281,7 +281,7 @@ export default function UserBookingsPage() {
           whileInView="visible"
           viewport={{ once: true }}
         >
-          <Card className="bg-gold-50 border-coral-100 rounded-xl shadow-sm">
+          <Card className="bg-white border-coral-100 rounded-xl shadow-sm">
             <CardHeader>
               <CardTitle className="text-xl text-navy-900">Your Booking History</CardTitle>
               <CardDescription className="text-sm text-gray-600">
@@ -356,7 +356,7 @@ export default function UserBookingsPage() {
                             </div>
                           </div>
                           {booking.additionalNotes && (
-                            <div className="mt-2 p-2 bg-gold-50 rounded-md">
+                            <div className="mt-2 p-2 bg-white border border-gold-200 rounded-md">
                               <p className="text-xs text-gray-700">
                                 <strong>Your Notes:</strong> {booking.additionalNotes}
                               </p>

@@ -235,7 +235,7 @@ export default function UploadPortfolio() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-gold-50 p-6">
+      <div className="min-h-screen bg-white p-6">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, x: -20 }}

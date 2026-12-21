@@ -272,7 +272,7 @@ export default function AdminReviewsPage() {
                 <CardContent>
                   <p className="text-gray-700 mb-4">{review.reviewText}</p>
                   {review.adminResponse && (
-                    <div className="mb-4 p-3 bg-gold-50 border border-gold-200 rounded-md">
+                    <div className="mb-4 p-3 bg-white border border-gold-200 rounded-md">
                       <p className="text-sm font-semibold text-gold-500">Our Response:</p>
                       <p className="text-sm text-gray-700">{review.adminResponse}</p>
                     </div>

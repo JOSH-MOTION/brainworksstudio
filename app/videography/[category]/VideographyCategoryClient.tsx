@@ -59,7 +59,7 @@ export default function VideographyCategoryClient({ category }: { category: stri
   if (loading) {
     return (
       <Layout>
-        <div className="min-h-[80vh] sm:min-h-screen flex items-center justify-center bg-gold-50">
+        <div className="min-h-[80vh] sm:min-h-screen flex items-center justify-center bg-white">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-b-2 border-coral-500 mx-auto"></div>
             <p className="mt-4 text-sm text-navy-900">Loading...</p>
@@ -72,7 +72,7 @@ export default function VideographyCategoryClient({ category }: { category: stri
   if (error) {
     return (
       <Layout>
-        <div className="min-h-[80vh] sm:min-h-screen flex items-center justify-center bg-gold-50">
+        <div className="min-h-[80vh] sm:min-h-screen flex items-center justify-center bg-white">
           <p className="text-red-600 text-sm sm:text-base">{error}</p>
         </div>
       </Layout>
@@ -128,7 +128,7 @@ export default function VideographyCategoryClient({ category }: { category: stri
         whileInView="visible"
         viewport={{ once: true }}
         variants={sectionVariants}
-        className="py-16 sm:py-20 bg-gold-50"
+        className="py-16 sm:py-20 bg-white"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {items.length === 0 ? (

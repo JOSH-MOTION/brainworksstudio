@@ -87,7 +87,7 @@ export default function SubmitReview() {
   };
 
   return (
-    <div className="min-h-screen bg-gold-50 p-6">
+    <div className="min-h-screen bg-white p-6">
       <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-md p-6">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}

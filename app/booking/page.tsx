@@ -238,7 +238,7 @@ export default function BookingPage() {
           variants={sectionVariants}
           className="min-h-screen flex items-center justify-center"
         >
-          <Card className="max-w-md mx-auto bg-gold-50 border-coral-100 rounded-xl shadow-sm">
+          <Card className="max-w-md mx-auto bg-white border-coral-100 rounded-xl shadow-sm">
             <CardHeader>
               <CardTitle className="text-xl text-navy-900">Please Sign In</CardTitle>
               <CardDescription className="text-sm text-gray-600">
@@ -270,7 +270,7 @@ export default function BookingPage() {
           variants={sectionVariants}
           className="min-h-screen flex items-center justify-center"
         >
-          <Card className="max-w-md mx-auto bg-gold-50 border-coral-100 rounded-xl shadow-sm text-center">
+          <Card className="max-w-md mx-auto bg-white border-coral-100 rounded-xl shadow-sm text-center">
             <CardContent className="p-6">
               <motion.div
                 variants={messageVariants}
@@ -302,7 +302,7 @@ export default function BookingPage() {
         initial="hidden"
         animate="visible"
         variants={sectionVariants}
-        className="relative min-h-[30vh] flex items-center justify-center bg-gold-50"
+        className="relative min-h-[30vh] flex items-center justify-center bg-white"
       >
         <motion.div
           variants={heroContentVariants}
@@ -340,7 +340,7 @@ export default function BookingPage() {
         variants={sectionVariants}
         className="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8"
       >
-        <Card className="bg-gold-50 border-coral-100 rounded-xl shadow-sm">
+        <Card className="bg-white border-coral-100 rounded-xl shadow-sm">
           <CardHeader>
             <CardTitle className="text-xl text-navy-900">Book a Session</CardTitle>
             <CardDescription className="text-sm text-gray-600">

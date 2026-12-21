@@ -117,7 +117,7 @@ export default function ContactPageClient() {
               const content = (
                 <MotionCard index={index} lift={3} accent={!!info.href} className="rounded-xl border border-gray-200 bg-white">
                   <div className="flex items-start gap-3 p-5">
-                    <div className="rounded-full bg-gold-50 p-2 transition-all duration-500 group-hover:scale-110 group-hover:bg-gold-500">
+                    <div className="rounded-full bg-white border border-gold-200 p-2 transition-all duration-500 group-hover:scale-110 group-hover:bg-gold-500 group-hover:border-gold-500">
                       <info.icon className="h-5 w-5 text-gold-600 transition-colors duration-500 group-hover:text-white" />
                     </div>
                     <div>
@@ -148,7 +148,7 @@ export default function ContactPageClient() {
             <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6 md:p-8">
               {success ? (
                 <div className="py-10 text-center" role="status">
-                  <div className="mx-auto mb-4 w-fit rounded-full bg-gold-100 p-3">
+                  <div className="mx-auto mb-4 w-fit rounded-full bg-white border border-gold-200 p-3">
                     <Send className="h-6 w-6 text-gold-600" />
                   </div>
                   <h2 className="mb-2 text-xl font-semibold text-navy-900">Thanks — we&rsquo;ve got your brief.</h2>

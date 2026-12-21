@@ -297,7 +297,7 @@ export default function DashboardPage() {
                             </div>
                           </div>
                           {booking.additionalNotes && (
-                            <div className="mt-3 p-3 bg-gold-50 rounded-md">
+                            <div className="mt-3 p-3 bg-white border border-gold-200 rounded-md">
                               <p className="text-sm text-navy-900">
                                 <strong>Notes:</strong> {booking.additionalNotes}
                               </p>
