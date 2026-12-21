@@ -4,7 +4,7 @@ import { motion, Variants } from 'framer-motion';
 import Layout from '@/components/Layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Camera, Award, Users, MapPin, ShieldCheck, Lightbulb, Clock, InstagramIcon, Twitter, Linkedin, LucideIcon } from 'lucide-react';
+import { Camera, Award, Users, MapPin, ShieldCheck, Lightbulb, Clock } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { SITE, VERIFIED_STATS } from '@/lib/site-config';
@@ -17,15 +17,6 @@ const sectionVariants: Variants = {
 const heroContentVariants: Variants = {
   hidden: { opacity: 0, scale: 0.95 },
   visible: { opacity: 1, scale: 1, transition: { duration: 0.5, type: 'spring', stiffness: 130, damping: 20 } },
-};
-
-const wordVariants: Variants = {
-  hidden: { opacity: 0, y: 15 },
-  visible: (index: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, delay: index * 0.08, ease: 'easeOut' },
-  }),
 };
 
 const cardVariants: Variants = {
@@ -65,81 +56,12 @@ const statVariants: Variants = {
   }),
 };
 
-interface TeamMember {
-  name: string;
-  position: string;
-  years: string;
-  description: string;
-  profileImageUrl: string;
-  socials: { platform: 'Instagram' | 'Twitter' | 'LinkedIn'; url: string; icon: LucideIcon }[];
-}
-
 interface Client {
   name: string;
   logo: string;
   category: string;
 }
 
-const iconMap: Record<'Instagram' | 'Twitter' | 'LinkedIn', LucideIcon> = {
-  Instagram: InstagramIcon,
-  Twitter,
-  LinkedIn: Linkedin,
-};
-
-const teamMembers: TeamMember[] = [
-  {
-    name: 'Joshua Doe',
-    position: 'CEO - Photographer',
-    years: '4+',
-    description: "As CEO, Joshua Doe leads Brain Works Studio Africa's day-to-day production. Four years in, he's still on set for shoots alongside the rest of the crew.",
-    profileImageUrl: '/me.jpg',
-    socials: [
-    ],
-  },
-  {
-    name: 'Michael Otoo Bekoe',
-    position: 'Director - Cinematographer',
-    years: '5+',
-    description: "With a deep passion for storytelling, I capture life's most meaningful moments through cinematic visuals that inspire emotion and connection. Every project is an opportunity to create timeless memories that speak beyond words.",
-    profileImageUrl: '/mic.jpg',
-    socials: [
-      { platform: 'Instagram', url: 'https://www.instagram.com/bekoe.films?igsh=MWVlZzdmOHJ5enR3OA%3D%3D&utm_source=qr', icon: InstagramIcon },
-    ],
-  },
-  {
-    name: 'Emmanuel Atta',
-    position: 'Public Relations',
-    years: '3+',
-    description: 'With over 3 years of experience, Emmanuel Atta brings strong teamwork, discipline, and strategic thinking to every role. With a background in client relations, he keeps communication clear and makes sure every client feels looked after from first enquiry to final delivery.',
-    profileImageUrl: '/cor.jpg',
-    socials: [
-      { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/emmanuel-atta-435705286?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app', icon: Linkedin },
-    ],
-  },
-  {
-    name: 'Johnson Courage Yao',
-    position: 'Photographer',
-    years: '5+',
-    description: "Five years of photography experience at Brain Works Studio Africa, working across the studio's shoots in Accra.",
-    profileImageUrl: '/jon.jpg',
-    socials: [
-      { platform: 'Instagram', url: 'https://www.instagram.com/mania.studios1?igsh=azc3cW93MmN1dWRy&utm_source=qr', icon: InstagramIcon },
-      { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/courage-johnson-359922364?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app', icon: Linkedin },
-    ],
-  },
-  {
-    name: 'Albert Makafui Kakabiku',
-    position: 'Graphic Designer',
-    years: '6+',
-    description: 'A passionate graphic designer blending creativity and technology to craft impactful visual designs for brands and businesses.',
-    profileImageUrl: '/alb.jpg',
-    socials: [
-      { platform: 'Instagram', url: 'https://www.instagram.com/mcalbertgraphix', icon: InstagramIcon },
-      { platform: 'Twitter', url: 'https://x.com/mcalbertgraphix', icon: Twitter },
-      { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/mcalbert', icon: Linkedin },
-    ],
-  },
-];
 
 // Add your actual client logos here
 const clients: Client[] = [
@@ -152,8 +74,10 @@ const clients: Client[] = [
   { name: 'ESC', logo: '/ESC.jpg', category: 'Fashion' },
 ];
 
-export default function AboutPageClient() {
-  const headingText = 'Our Creative Journey'.split(' ');
+export default function AboutPageClient({ photos = [] }: { photos?: string[] }) {
+  const heroPhoto = photos[0];
+  const collagePhotos = photos.slice(1, 7);
+  const rowPhotos = photos.slice(7, 10);
 
   const values = [
     { icon: Camera, title: 'Creativity', description: 'Ideas that make the work worth watching.' },
@@ -169,93 +93,142 @@ export default function AboutPageClient() {
 
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="relative bg-white py-12 md:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            variants={heroContentVariants}
-            initial="hidden"
-            animate="visible"
-            className="space-y-6"
-          >
-            <h1 className="font-serif text-4xl md:text-5xl font-bold text-navy-900">
-              {headingText.map((word, index) => (
-                <motion.span
-                  key={index}
-                  custom={index}
-                  variants={wordVariants}
-                  className="inline-block mr-2"
-                >
-                  {word}
-                </motion.span>
-              ))}
-            </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              {SITE.positioning}
-            </p>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.5 }}
-            >
-              <Link href="/contact">
-                <Button className="bg-gold-600 hover:bg-gold-700 text-white px-6 py-3 rounded-lg text-lg">
-                  Get in Touch
-                </Button>
-              </Link>
-            </motion.div>
+      {/* Hero Section — full-bleed real studio photography, not a stock/cream panel */}
+      <section className="relative h-[60vh] min-h-[420px] w-full overflow-hidden bg-navy-900">
+        {heroPhoto && (
+          <Image
+            src={heroPhoto}
+            alt="Brain Works Studio Africa at work"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/60 via-navy-900/30 to-navy-900/70" />
+        <div className="relative z-10 flex h-full flex-col items-center justify-center px-4 text-center">
+          <motion.div variants={heroContentVariants} initial="hidden" animate="visible">
+            <h1 className="font-serif text-4xl md:text-6xl font-bold text-white">Our Story</h1>
+            <p className="mt-4 text-base md:text-lg text-white/80 max-w-xl mx-auto">{SITE.positioning}</p>
           </motion.div>
         </div>
       </section>
 
-      {/* Our Story Section */}
-      <section className="py-12 bg-white">
+      {/* Our Story — intro copy alongside a real photo collage */}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+            <motion.div
+              variants={sectionVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+            >
+              <p className="font-serif text-2xl sm:text-3xl font-semibold leading-snug text-navy-900">
+                At Brain Works Studio Africa, we assemble the right creative team for every story — from a single
+                social shoot to a full commercial or live broadcast.
+              </p>
+              <p className="text-gray-600 mt-6 leading-relaxed">
+                Founded in 2019, Brain Works Studio Africa began as a small team of passionate photographers
+                dedicated to capturing life&rsquo;s most meaningful moments. As our clients&rsquo; needs grew, so
+                did we — into video, live streaming, commercial and corporate production, social content and
+                post-production.
+              </p>
+              <p className="text-gray-600 mt-4 leading-relaxed">
+                <strong className="text-navy-900">What we believe:</strong> visual storytelling should solve a
+                communication problem, not simply look good.
+              </p>
+              <Link href="/contact" className="inline-block mt-8">
+                <Button className="bg-gold-600 hover:bg-gold-700 text-white px-6 py-3 rounded-lg">
+                  Get in Touch
+                </Button>
+              </Link>
+            </motion.div>
+
+            {collagePhotos.length > 0 && (
+              <motion.div
+                variants={sectionVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="grid grid-cols-3 gap-3 auto-rows-[110px] sm:auto-rows-[130px]"
+              >
+                {collagePhotos.map((src, i) => (
+                  <div
+                    key={src}
+                    className={`relative overflow-hidden rounded-lg bg-gray-100 ${i === 2 ? 'row-span-2' : ''}`}
+                  >
+                    <Image
+                      src={src}
+                      alt="Brain Works Studio Africa production work"
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 1024px) 33vw, 20vw"
+                    />
+                  </div>
+                ))}
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* What we do — mission + vision as one editorial statement */}
+      <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             variants={sectionVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="text-center mb-12"
+            className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16"
           >
-            <h2 className="font-serif text-3xl font-bold text-navy-900 mb-4">Our Story</h2>
-            <p className="text-gray-600 max-w-3xl mx-auto">
-              Founded in 2019, Brain Works Studio Africa began as a small team of passionate photographers dedicated to capturing life&rsquo;s most meaningful moments. As our clients&rsquo; needs grew, so did we — into video, live streaming, commercial and corporate production, social content and post-production. Today we&rsquo;re a creative production company that assembles the right team for each project, from a single social shoot to a full commercial or live broadcast.
-            </p>
-            <p className="text-gray-600 max-w-3xl mx-auto mt-4">
-              <strong className="text-navy-900">What we believe:</strong> visual storytelling should solve a communication problem, not simply look good.
-            </p>
-          </motion.div>
-          <motion.div
-            variants={sectionVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 gap-8"
-          >
-            <motion.div variants={cardVariants}>
-              <Card className="bg-white border border-gold-200 shadow-sm">
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold text-navy-900 mb-2">Our Mission</h3>
-                  <p className="text-gray-600">
-                    To create powerful visual stories and production experiences that help African brands, organisations and people communicate, connect and be remembered.
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
-            <motion.div variants={cardVariants}>
-              <Card className="bg-white border border-gold-200 shadow-sm">
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold text-navy-900 mb-2">Our Vision</h3>
-                  <p className="text-gray-600">
-                    To build a respected African creative production company capable of delivering world-class work locally and internationally.
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-gold-600 mb-2">The Mission</p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-navy-900 leading-tight">
+                We build visual stories that help African brands be remembered.
+              </h2>
+            </div>
+            <div className="space-y-4 text-gray-600 leading-relaxed">
+              <p>
+                To create powerful visual stories and production experiences that help African brands,
+                organisations and people communicate, connect and be remembered.
+              </p>
+              <p>
+                Our vision is to build a respected African creative production company capable of delivering
+                world-class work locally and internationally.
+              </p>
+            </div>
           </motion.div>
         </div>
       </section>
+
+      {/* Closing photo row */}
+      {rowPhotos.length > 0 && (
+        <section className="pb-16 sm:pb-20 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              variants={sectionVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+            >
+              {rowPhotos.map((src) => (
+                <div key={src} className="relative aspect-[4/5] overflow-hidden rounded-lg bg-gray-100">
+                  <Image
+                    src={src}
+                    alt="Brain Works Studio Africa production work"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 640px) 100vw, 33vw"
+                  />
+                </div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+      )}
 
       {/* Values Section */}
       <section className="py-12 bg-white">
@@ -295,83 +268,23 @@ export default function AboutPageClient() {
         </div>
       </section>
 
-      {/* Team Section */}
+      {/* Team Section — the roster itself now lives on /creatives, where each
+          person manages their own photo, bio and socials. This stays a short
+          pointer rather than a second, easily-stale copy of the same data. */}
       <section id="team" className="py-16 sm:py-20 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            variants={sectionVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="mb-9 sm:mb-10"
-          >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
             <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[0.96] text-navy-900 uppercase">
               A team of
               <br />
               creative storytellers
             </h2>
-          </motion.div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {teamMembers.map((member, index) => (
-              <motion.div
-                key={member.name}
-                custom={index}
-                variants={cardVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="min-w-0"
-              >
-                <div className="relative w-full aspect-[1/1.04] bg-white overflow-hidden rounded-[0_17px_10px_10px]">
-                  <Image
-                    src={member.profileImageUrl}
-                    alt={member.name}
-                    fill
-                    className="object-cover object-top"
-                    sizes="(max-width: 1024px) 50vw, 25vw"
-                    onError={(e) => {
-                      e.currentTarget.src = '/placeholder-team.jpg';
-                    }}
-                  />
-                </div>
-                <p className="text-xs font-bold text-navy-900 mt-2.5 truncate">{member.name}</p>
-                <p className="text-[11px] text-gray-500">{member.position}</p>
-                {member.socials.length > 0 && (
-                  <div className="flex items-center gap-2 mt-1.5">
-                    {member.socials.map((social, i) => (
-                      <a
-                        key={i}
-                        href={social.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${member.name} on ${social.platform}`}
-                        className="text-gray-400 hover:text-gold-600 transition-colors"
-                      >
-                        <social.icon className="h-3.5 w-3.5" />
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </motion.div>
-            ))}
-          </div>
-
-          <motion.div
-            variants={sectionVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="text-center mt-10"
-          >
-            <p className="text-gray-600 mb-4">
-              Beyond our core team, a growing network of creatives shoots and produces under the Brain Works
-              Studio Africa banner — each with their own portfolio.
+            <p className="text-gray-600 max-w-lg mx-auto mt-6">
+              The photographers, videographers and designers behind Brain Works Studio Africa — each with their
+              own profile and portfolio.
             </p>
-            <Link href="/creatives">
-              <Button variant="outline" className="border-gold-500 text-gold-600 hover:bg-gold-50">
-                Meet our creatives
-              </Button>
+            <Link href="/creatives" className="inline-block mt-6">
+              <Button className="bg-gold-600 hover:bg-gold-700 text-white">Meet our creatives</Button>
             </Link>
           </motion.div>
         </div>

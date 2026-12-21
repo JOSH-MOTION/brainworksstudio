@@ -15,8 +15,11 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     if (!invitation) {
       return NextResponse.json({ error: 'Invitation not found or no longer pending' }, { status: 404 });
     }
-    const adminName = (await adminDb?.collection('users').doc(auth.uid).get())?.data()?.displayName || 'The Brain Works Studio Africa team';
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://brainworksstudioafrica.com';
+    const adminData = (await adminDb?.collection('users').doc(auth.uid).get())?.data();
+    const adminName = adminData?.displayName
+      ? `${adminData.displayName}${adminData.jobTitle ? `, ${adminData.jobTitle}` : ''}`
+      : 'The Brain Works Studio Africa team';
+    const baseUrl = request.nextUrl.origin;
     await sendCreativeInvitation(invitation.email, `${baseUrl}/invite/${invitation.id}`, adminName);
     return NextResponse.json({ invitation });
   } catch (error: any) {

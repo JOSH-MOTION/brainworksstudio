@@ -39,6 +39,7 @@ export default function AdminProfilePage() {
     profileImageUrl: string;
     description: string;
     role: 'user' | 'admin' | 'photographer' | 'ceo' | 'director' | 'cinematographer';
+    jobTitle: string;
     socials: SocialLink[];
   }>({
     displayName: '',
@@ -48,6 +49,7 @@ export default function AdminProfilePage() {
     profileImageUrl: '',
     description: '',
     role: 'admin',
+    jobTitle: '',
     socials: [
       { platform: 'Instagram', url: '' },
       { platform: 'Twitter', url: '' },
@@ -76,6 +78,7 @@ export default function AdminProfilePage() {
         profileImageUrl: userProfile.profileImageUrl || '',
         description: userProfile.description || '',
         role: userProfile.role || 'admin',
+        jobTitle: userProfile.jobTitle || '',
         socials: userProfile.socials || [
           { platform: 'Instagram', url: '' },
           { platform: 'Twitter', url: '' },
@@ -153,6 +156,7 @@ export default function AdminProfilePage() {
         description: formData.description,
         socials: formData.socials.filter((s) => s.url.trim() !== ''),
         role: formData.role,
+        jobTitle: formData.jobTitle,
       };
 
       await updateUserProfile(updatedProfile);
@@ -290,6 +294,24 @@ export default function AdminProfilePage() {
                   <option value="director">Director</option>
                   <option value="cinematographer">Cinematographer</option>
                 </select>
+              </motion.div>
+              <motion.div variants={inputVariants} className="space-y-2">
+                <Label htmlFor="jobTitle">
+                  <Users className="inline h-4 w-4 mr-1" />
+                  Title (shown on invitation emails)
+                </Label>
+                <Input
+                  id="jobTitle"
+                  name="jobTitle"
+                  type="text"
+                  value={formData.jobTitle}
+                  onChange={handleChange}
+                  placeholder="e.g. CEO"
+                />
+                <p className="text-xs text-gray-500">
+                  When you invite a creative, the email signs off as &ldquo;{formData.displayName || 'Your name'}
+                  {formData.jobTitle ? `, ${formData.jobTitle}` : ''}&rdquo;.
+                </p>
               </motion.div>
               <motion.div variants={inputVariants} className="space-y-2">
                 <Label htmlFor="phone">

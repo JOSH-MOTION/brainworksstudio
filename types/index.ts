@@ -23,6 +23,12 @@ export interface User {
   createdAt: Date;
   description?: string;
   socials?: SocialLink[];
+  /**
+   * Free-text title shown alongside this person's name on things like
+   * invitation emails (e.g. "CEO"). Kept separate from `role`, which
+   * gates admin access — never repurpose `role` for a display title.
+   */
+  jobTitle?: string;
 }
 
 export interface Booking {

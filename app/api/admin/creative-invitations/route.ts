@@ -39,11 +39,17 @@ export async function POST(request: NextRequest) {
     }
 
     const existingPending = await findPendingInvitationByEmail(normalized);
-    const adminName = (await adminDb?.collection('users').doc(auth.uid).get())?.data()?.displayName || 'The Brain Works Studio Africa team';
+    const adminData = (await adminDb?.collection('users').doc(auth.uid).get())?.data();
+    const adminName = adminData?.displayName
+      ? `${adminData.displayName}${adminData.jobTitle ? `, ${adminData.jobTitle}` : ''}`
+      : 'The Brain Works Studio Africa team';
 
     const invitation = existingPending ?? (await createInvitation(normalized, auth.uid, adminName));
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://brainworksstudioafrica.com';
+    // Derive the link from wherever this request actually came from, rather
+    // than a NEXT_PUBLIC_APP_URL that can drift out of sync (e.g. still
+    // pointing at localhost after copying env vars into production).
+    const baseUrl = request.nextUrl.origin;
     const inviteUrl = `${baseUrl}/invite/${invitation.id}`;
     await sendCreativeInvitation(normalized, inviteUrl, adminName);
 

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import AboutPageClient from './AboutPageClient';
+import { getPortfolioItems } from '@/lib/portfolio-server';
+
+export const dynamic = 'force-dynamic';
 
 const BASE_URL = 'https://brainworksstudioafrica.com';
 
@@ -37,6 +40,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
-  return <AboutPageClient />;
+export default async function AboutPage() {
+  // Real studio photography for the hero, collage and closing row — never
+  // stock or placeholder imagery — pulled from the same portfolio items
+  // the public /portfolio page shows.
+  const items = await getPortfolioItems();
+  const photos = items
+    .filter((item) => item.imageUrls.length > 0)
+    .map((item) => item.imageUrls[0])
+    .slice(0, 10);
+
+  return <AboutPageClient photos={photos} />;
 }
