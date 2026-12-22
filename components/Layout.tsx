@@ -21,8 +21,10 @@ import {
   CalendarCheck,
   UserCircle2,
   ShieldCheck,
+  ChevronDown,
+  User,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, MotionConfig, Variants } from 'framer-motion';
 import Image from 'next/image';
@@ -110,12 +112,35 @@ interface LayoutProps {
 export default function RootLayout({ children }: LayoutProps) {
   const { user, userProfile, firebaseUser, signOut, isAdmin } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [showNavbar, setShowNavbar] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [isCreative, setIsCreative] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    setAccountMenuOpen(false);
+  }, [pathname]);
+
+  // A "fixed inset-0" backdrop would normally catch outside clicks to close
+  // this, but it's a descendant of <motion.header>, which carries a CSS
+  // transform (even at rest) — that creates a new containing block for any
+  // fixed-position element inside it, confining the backdrop to the header's
+  // own strip instead of the full page. A real document-level listener
+  // sidesteps that entirely.
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [accountMenuOpen]);
 
   // Lets a logged-in creative jump straight to their dashboard from any page,
   // the same way admins get an "Admin" link here.
@@ -269,44 +294,77 @@ export default function RootLayout({ children }: LayoutProps) {
                   Start a Project
                 </Link>
 
-                {/* User Auth Section */}
+                {/* User Auth Section — a single Account dropdown instead of
+                    4-5 separate top-level links, so the bar doesn't grow with
+                    every role a visitor happens to have (client + creative + admin). */}
                 {user ? (
-                  <div className={`flex items-center space-x-6 ml-2 pl-6 border-l ${isHomeLight ? 'border-navy-900/15' : 'border-white/15'}`}>
-                    <motion.div variants={navLinkVariants} whileHover="hover" whileTap="tap">
-                      <Link href="/dashboard" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-navy-700 hover:text-navy-900' : 'text-white/80 hover:text-white'}`}>
-                        Dashboard
-                      </Link>
-                    </motion.div>
-                    <motion.div variants={navLinkVariants} whileHover="hover" whileTap="tap">
-                      <Link href="/bookings" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-navy-700 hover:text-navy-900' : 'text-white/80 hover:text-white'}`}>
-                        Bookings
-                      </Link>
-                    </motion.div>
-                    {isCreative && (
-                      <motion.div variants={navLinkVariants} whileHover="hover" whileTap="tap">
-                        <Link href="/dashboard/creative" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-gold-600 hover:text-gold-700' : 'text-gold-400 hover:text-gold-300'}`}>
-                          My Creative Page
-                        </Link>
-                      </motion.div>
-                    )}
-                    {isAdmin && (
-                      <motion.div variants={navLinkVariants} whileHover="hover" whileTap="tap">
-                        <Link href="/admin" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-gold-600 hover:text-gold-700' : 'text-gold-400 hover:text-gold-300'}`}>
-                          Admin
-                        </Link>
-                      </motion.div>
-                    )}
-                    <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={`text-xs hover:bg-gold-600 uppercase tracking-wider ${isHomeLight ? 'text-navy-900 hover:text-white' : 'text-white hover:text-white/80'}`}
-                        onClick={signOut}
-                      >
-                        <LogOut className="h-3 w-3 mr-2" />
-                        Logout
-                      </Button>
-                    </motion.div>
+                  <div ref={accountMenuRef} className={`relative ml-2 pl-6 border-l ${isHomeLight ? 'border-navy-900/15' : 'border-white/15'}`}>
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setAccountMenuOpen((v) => !v)}
+                      className={`flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-navy-700 hover:text-navy-900' : 'text-white/80 hover:text-white'}`}
+                      aria-expanded={accountMenuOpen}
+                      aria-haspopup="true"
+                    >
+                      <User className="h-3.5 w-3.5" />
+                      Account
+                      <ChevronDown className={`h-3 w-3 transition-transform ${accountMenuOpen ? 'rotate-180' : ''}`} />
+                    </motion.button>
+
+                    <AnimatePresence>
+                      {accountMenuOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -8 }}
+                            transition={{ duration: 0.15 }}
+                            className="absolute right-0 top-full z-50 mt-3 w-52 overflow-hidden rounded-xl bg-navy-900 shadow-xl ring-1 ring-white/10"
+                          >
+                            <Link
+                              href="/dashboard"
+                              onClick={() => setAccountMenuOpen(false)}
+                              className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-white/80 hover:bg-white/10 hover:text-white"
+                            >
+                              <LayoutDashboard className="h-4 w-4" /> Dashboard
+                            </Link>
+                            <Link
+                              href="/bookings"
+                              onClick={() => setAccountMenuOpen(false)}
+                              className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-white/80 hover:bg-white/10 hover:text-white"
+                            >
+                              <CalendarCheck className="h-4 w-4" /> Bookings
+                            </Link>
+                            {isCreative && (
+                              <Link
+                                href="/dashboard/creative"
+                                onClick={() => setAccountMenuOpen(false)}
+                                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gold-300 hover:bg-white/10 hover:text-gold-200"
+                              >
+                                <UserCircle2 className="h-4 w-4" /> My Creative Page
+                              </Link>
+                            )}
+                            {isAdmin && (
+                              <Link
+                                href="/admin"
+                                onClick={() => setAccountMenuOpen(false)}
+                                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gold-300 hover:bg-white/10 hover:text-gold-200"
+                              >
+                                <ShieldCheck className="h-4 w-4" /> Admin
+                              </Link>
+                            )}
+                            <button
+                              onClick={() => {
+                                setAccountMenuOpen(false);
+                                signOut();
+                              }}
+                              className="flex w-full items-center gap-2.5 border-t border-white/10 px-4 py-2.5 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+                            >
+                              <LogOut className="h-4 w-4" /> Logout
+                            </button>
+                          </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 ) : (
                   <Link href="/auth/login" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-navy-500 hover:text-navy-900' : 'text-white/60 hover:text-white'}`}>
