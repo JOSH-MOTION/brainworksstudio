@@ -91,7 +91,7 @@ export default function ContactPageClient() {
     { icon: Mail, title: 'Email', value: SITE.email, href: `mailto:${SITE.email}`, note: 'We reply within one business day' },
     { icon: Phone, title: 'Phone', value: SITE.phoneDisplay, href: `tel:${SITE.phoneE164}` },
     { icon: MessageCircle, title: 'WhatsApp', value: 'Chat with us', href: SITE.whatsappUrl, external: true },
-    { icon: MapPin, title: 'Studio', value: SITE.location, note: 'We travel across Ghana and beyond' },
+    { icon: MapPin, title: 'Studio', value: SITE.location, note: 'We travel to Amasaman, across Ghana and beyond' },
     { icon: Clock, title: 'Business Hours', value: SITE.hours },
   ];
 
