@@ -5,7 +5,23 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { LogOut, Menu, X, Instagram, Twitter, Facebook, Send, Linkedin, MessageCircle, Phone, Mail } from 'lucide-react';
+import {
+  LogOut,
+  Menu,
+  X,
+  Instagram,
+  Twitter,
+  Facebook,
+  Send,
+  Linkedin,
+  MessageCircle,
+  Phone,
+  Mail,
+  LayoutDashboard,
+  CalendarCheck,
+  UserCircle2,
+  ShieldCheck,
+} from 'lucide-react';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, MotionConfig, Variants } from 'framer-motion';
@@ -127,6 +143,17 @@ export default function RootLayout({ children }: LayoutProps) {
   // solid cream + dark logo/text — instead of the usual transparent-over-dark look.
   const isHomeLight = pathname === '/' && lastScrollY <= 80 && !mobileMenuOpen;
 
+  // Lock the page behind the open mobile menu so a scroll gesture always
+  // scrolls the menu's own list, never the page underneath it.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const original = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = original;
+    };
+  }, [mobileMenuOpen]);
+
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
@@ -176,7 +203,7 @@ export default function RootLayout({ children }: LayoutProps) {
             once the visitor scrolls, opens the mobile menu, or is on any other page */}
         <motion.header
           initial="hidden"
-          animate={showNavbar ? "visible" : "hidden"}
+          animate={showNavbar || mobileMenuOpen ? "visible" : "hidden"}
           variants={{
             hidden: { opacity: 0, y: -100 },
             visible: { opacity: 1, y: 0 },
@@ -320,20 +347,20 @@ export default function RootLayout({ children }: LayoutProps) {
                   initial="hidden"
                   animate="visible"
                   exit="exit"
-                  className="lg:hidden absolute top-full left-0 w-full bg-navy-900/95 backdrop-blur-xl"
+                  className="lg:hidden absolute top-full left-0 w-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-navy-900/95 backdrop-blur-xl"
                 >
-                  <div className="flex flex-col space-y-1 py-6 px-6">
+                  <div className="flex flex-col py-4 px-5">
                     {[{ href: '/', label: 'Home' }, ...NAV_ITEMS].map((item, index) => (
                       <motion.div
                         key={item.href}
                         custom={index}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.3, delay: index * 0.05 }}
+                        transition={{ duration: 0.3, delay: index * 0.03 }}
                       >
                         <Link
                           href={item.href}
-                          className={`block px-4 py-3 text-sm font-medium uppercase tracking-wider transition-colors ${
+                          className={`block px-3 py-2.5 text-sm font-medium uppercase tracking-wider transition-colors ${
                             pathname === item.href
                               ? 'text-gold-300'
                               : 'text-white/80 hover:text-white'
@@ -346,66 +373,76 @@ export default function RootLayout({ children }: LayoutProps) {
                     ))}
 
                     {/* Quick contact */}
-                    <div className="grid grid-cols-2 gap-3 pt-4">
+                    <div className="flex gap-2 mt-4">
                       <a
                         href={SITE.whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white"
+                        className="flex-1 flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white"
                       >
-                        <MessageCircle className="h-4 w-4" /> WhatsApp
+                        <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
                       </a>
                       <a
                         href={`tel:${SITE.phoneE164}`}
-                        className="flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white"
+                        className="flex-1 flex items-center justify-center gap-1.5 rounded-full border border-white/20 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white"
                       >
-                        <Phone className="h-4 w-4" /> Call
+                        <Phone className="h-3.5 w-3.5" /> Call
                       </a>
                     </div>
 
-                    {/* Mobile Auth Buttons */}
+                    {/* Account */}
                     {user ? (
-                      <div className="pt-4 space-y-3">
-                        <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
-                          <Button className="w-full bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm text-xs uppercase tracking-wider">
-                            Dashboard
-                          </Button>
+                      <div className="mt-4 pt-4 border-t border-white/10">
+                        <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                          Account
+                        </p>
+                        <Link
+                          href="/dashboard"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-white/80 hover:text-white"
+                        >
+                          <LayoutDashboard className="h-4 w-4" /> Dashboard
                         </Link>
-                        <Link href="/bookings" onClick={() => setMobileMenuOpen(false)}>
-                          <Button className="w-full bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm text-xs uppercase tracking-wider">
-                            Bookings
-                          </Button>
+                        <Link
+                          href="/bookings"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-white/80 hover:text-white"
+                        >
+                          <CalendarCheck className="h-4 w-4" /> Bookings
                         </Link>
                         {isCreative && (
-                          <Link href="/dashboard/creative" onClick={() => setMobileMenuOpen(false)}>
-                            <Button className="w-full bg-gold-500/20 text-gold-300 hover:bg-gold-500/30 backdrop-blur-sm text-xs uppercase tracking-wider">
-                              My Creative Page
-                            </Button>
+                          <Link
+                            href="/dashboard/creative"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-gold-300 hover:text-gold-200"
+                          >
+                            <UserCircle2 className="h-4 w-4" /> My Creative Page
                           </Link>
                         )}
                         {isAdmin && (
-                          <Link href="/admin" onClick={() => setMobileMenuOpen(false)}>
-                            <Button className="w-full bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm text-xs uppercase tracking-wider">
-                              Admin
-                            </Button>
+                          <Link
+                            href="/admin"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-gold-300 hover:text-gold-200"
+                          >
+                            <ShieldCheck className="h-4 w-4" /> Admin
                           </Link>
                         )}
-                        <Button
-                          variant="outline"
-                          className="w-full border-white/20 bg-transparent text-white hover:bg-white/10 text-xs uppercase tracking-wider"
+                        <button
                           onClick={() => {
                             signOut();
                             setMobileMenuOpen(false);
                           }}
+                          className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-white/60 hover:text-white"
                         >
-                          Logout
-                        </Button>
+                          <LogOut className="h-4 w-4" /> Logout
+                        </button>
                       </div>
                     ) : (
                       <Link
                         href="/auth/login"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block px-4 pt-4 text-xs font-medium uppercase tracking-wider text-white/60 hover:text-white"
+                        className="block px-3 py-2.5 mt-4 pt-4 border-t border-white/10 text-xs font-medium uppercase tracking-wider text-white/60 hover:text-white"
                       >
                         Client Login
                       </Link>
