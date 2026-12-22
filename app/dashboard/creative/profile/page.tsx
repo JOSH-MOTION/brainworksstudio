@@ -218,8 +218,8 @@ export default function CreativeProfilePage() {
             <div className="space-y-1.5">
               <Label htmlFor="slug">Profile URL</Label>
               <div className="flex items-center gap-2 text-sm text-gray-500">
-                <span className="whitespace-nowrap">/creatives/</span>
-                <Input id="slug" value={slug} onChange={(e) => setSlug(e.target.value)} />
+                <span className="whitespace-nowrap shrink-0">/creatives/</span>
+                <Input id="slug" value={slug} onChange={(e) => setSlug(e.target.value)} className="flex-1 min-w-0" />
               </div>
             </div>
           </CardContent>

@@ -80,17 +80,6 @@ export default function CreativesPageClient({ creatives }: { creatives: Creative
 
   const tabs = ['All', ...specialisations];
 
-  // Feature whoever has the most to say as the quote card, same way the
-  // reference breaks up its grid with one accent tile — only when that bio
-  // is actually long enough to be worth reading as a pull-quote.
-  const quoteCreative = useMemo(() => {
-    const candidates = filtered.filter((c) => (c.bio || '').trim().length >= 40);
-    if (candidates.length === 0) return null;
-    return candidates.reduce((longest, c) => ((c.bio || '').length > (longest.bio || '').length ? c : longest));
-  }, [filtered]);
-
-  const gridCreatives = filtered.filter((c) => c.uid !== quoteCreative?.uid);
-
   return (
     <Layout>
       <section className="bg-white py-10 sm:py-16">
@@ -145,7 +134,7 @@ export default function CreativesPageClient({ creatives }: { creatives: Creative
             </p>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-              {gridCreatives.map((creative, index) => {
+              {filtered.map((creative, index) => {
                 const socials = socialEntries(creative);
                 return (
                   <motion.div
@@ -239,61 +228,6 @@ export default function CreativesPageClient({ creatives }: { creatives: Creative
                   </motion.div>
                 );
               })}
-
-              {quoteCreative && (
-                <motion.div
-                  custom={gridCreatives.length}
-                  variants={cardVariants}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  className="min-w-0"
-                >
-                  <div
-                    role="link"
-                    tabIndex={0}
-                    onClick={() => router.push(`/creatives/${quoteCreative.slug}`)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') router.push(`/creatives/${quoteCreative.slug}`);
-                    }}
-                    className="w-full h-full min-h-[220px] bg-navy-900 rounded-[0_17px_10px_10px] p-3.5 flex flex-col justify-between cursor-pointer"
-                  >
-                    {(() => {
-                      const socials = socialEntries(quoteCreative);
-                      return socials.length > 0 ? (
-                        <div className="flex gap-1.5">
-                          {socials.map(({ platform, url, icon: Icon }) => (
-                            <a
-                              key={platform}
-                              href={url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              aria-label={`${quoteCreative.displayName} on ${platform}`}
-                              className="h-[18px] w-[18px] rounded-full bg-gold-500 text-navy-900 flex items-center justify-center"
-                            >
-                              <Icon className="h-2.5 w-2.5" />
-                            </a>
-                          ))}
-                        </div>
-                      ) : (
-                        <div />
-                      );
-                    })()}
-                    <blockquote className="text-[10px] leading-relaxed text-white/80 my-4 line-clamp-6">
-                      &ldquo;{quoteCreative.bio}&rdquo;
-                    </blockquote>
-                    <div>
-                      <div className="inline-block border border-gold-500 rounded-full px-[7px] py-0.5 text-[11px] font-bold text-gold-400 mb-1">
-                        {quoteCreative.displayName}
-                      </div>
-                      <p className="text-[10px] text-gold-200 pl-0.5">
-                        {quoteCreative.title || quoteCreative.specialisation || 'Creative'}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
             </div>
           )}
         </div>

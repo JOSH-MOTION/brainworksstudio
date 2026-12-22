@@ -66,6 +66,15 @@ export async function PUT(request: NextRequest) {
       updates.yearsExperience = body.yearsExperience;
     }
     if (typeof body.location === 'string') updates.location = body.location.trim() || null;
+    // Display email only — never the Firebase Auth login credential, which
+    // has its own (admin-mediated) change process.
+    if (typeof body.email === 'string') {
+      const trimmed = body.email.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+        return NextResponse.json({ error: 'Enter a valid email address' }, { status: 400 });
+      }
+      updates.email = trimmed.toLowerCase();
+    }
     if (typeof body.profileImageUrl === 'string') updates.profileImageUrl = body.profileImageUrl;
     if (typeof body.coverImageUrl === 'string') updates.coverImageUrl = body.coverImageUrl;
     if (typeof body.profilePublished === 'boolean') updates.profilePublished = body.profilePublished;

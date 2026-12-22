@@ -43,7 +43,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const { signIn, sendPasswordResetEmail, user, isAdmin, loading: authLoading } = useAuth();
+  const { signIn, sendPasswordResetEmail, user, firebaseUser, isAdmin, loading: authLoading } = useAuth();
   const router = useRouter();
 
   // Redirect if user is logged in
@@ -52,13 +52,32 @@ export default function LoginPage() {
       console.log('Auth loading, waiting for user state...');
       return;
     }
-    if (user) {
-      console.log('User detected:', { uid: user.uid, email: user.email, role: user.role, isAdmin });
-      const destination = isAdmin ? '/admin' : '/dashboard';
-      console.log('Redirecting to:', destination);
-      router.replace(destination);
+    if (!user || !firebaseUser) return;
+
+    if (isAdmin) {
+      router.replace('/admin');
+      return;
     }
-  }, [user, isAdmin, authLoading, router]);
+
+    // Not every non-admin is a creative, so check before deciding where a
+    // plain client account should land vs. someone with a creative profile.
+    let cancelled = false;
+    (async () => {
+      try {
+        const token = await firebaseUser.getIdToken();
+        const res = await fetch('/api/creatives/me', { headers: { Authorization: `Bearer ${token}` } });
+        if (!cancelled) {
+          router.replace(res.ok ? '/dashboard/creative' : '/dashboard');
+        }
+      } catch {
+        if (!cancelled) router.replace('/dashboard');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, firebaseUser, isAdmin, authLoading, router]);
 
   // Show loading screen during auth state check or redirect
   if (authLoading || (user && !isResetMode)) {

@@ -76,8 +76,12 @@
   * {
     @apply border-border;
   }
+  html,
   body {
     @apply bg-background text-foreground;
+    /* Safety net: a single overflowing element anywhere on the page should
+       never be able to shift the whole viewport sideways. */
+    overflow-x: hidden;
   }
 }
 

@@ -32,19 +32,23 @@ export default function DashboardPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { user, firebaseUser, userProfile } = useAuth();
+  const { user, firebaseUser, userProfile, loading: authLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
+    // Firebase's auth state resolves asynchronously, so `user` starts out
+    // null on every load — redirecting on that before `authLoading` clears
+    // would bounce an already-logged-in visitor to /auth/login and back.
+    if (authLoading) return;
     console.log('Dashboard: User state:', { user, firebaseUser, userProfile });
     if (!user) {
       console.log('No user, redirecting to /auth/login');
       router.push('/auth/login');
       return;
     }
-    
+
     fetchBookings();
-  }, [user, router]);
+  }, [user, authLoading, router]);
 
   const fetchBookings = async () => {
     try {
@@ -84,7 +88,7 @@ export default function DashboardPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'accepted':
-        return 'bg-gold-500 text-white hover:bg-gold-600';
+        return 'bg-navy-700 text-white hover:bg-navy-800';
       case 'rejected':
         return 'bg-red-500 text-white hover:bg-coral-600';
       default:
@@ -113,12 +117,12 @@ export default function DashboardPage() {
         initial="hidden"
         animate="visible"
         variants={sectionVariants}
-        className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 bg-gray-100 min-h-screen"
+        className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 bg-white min-h-screen"
       >
         {/* Header Section */}
         <motion.div
           variants={sectionVariants}
-          className="bg-gradient-to-r from-gold-500 to-coral-500 rounded-2xl p-6 mb-8 shadow-lg"
+          className="bg-gradient-to-r from-navy-900 to-navy-700 rounded-2xl p-6 mb-8 shadow-lg"
         >
           <div className="flex items-center gap-4">
             {userProfile?.profileImageUrl ? (
@@ -144,7 +148,7 @@ export default function DashboardPage() {
               <h1 className="text-3xl font-bold text-white">
                 Welcome, {userProfile?.displayName || 'User'}!
               </h1>
-              <p className="text-gold-100">Manage your bookings and explore your photography journey.</p>
+              <p className="text-white/70">Manage your bookings and explore your photography journey.</p>
             </div>
           </div>
         </motion.div>
@@ -157,7 +161,7 @@ export default function DashboardPage() {
             className="text-center text-red-600 mb-6"
           >
             <p>Error: {error}</p>
-            <Button onClick={fetchBookings} className="mt-4 bg-gold-500 text-white">
+            <Button onClick={fetchBookings} className="mt-4 bg-navy-900 hover:bg-navy-800 text-white">
               Retry
             </Button>
           </motion.div>
@@ -175,7 +179,7 @@ export default function DashboardPage() {
               icon: <Camera className="h-6 w-6 text-navy-900" />,
               link: '/booking',
               buttonText: 'Book Now',
-              buttonClass: 'bg-gold-500 hover:bg-gold-600 text-white',
+              buttonClass: 'bg-navy-900 hover:bg-navy-800 text-white',
             },
             {
               title: 'Update Profile',
@@ -183,7 +187,7 @@ export default function DashboardPage() {
               icon: <User className="h-6 w-6 text-navy-900" />,
               link: '/profile',
               buttonText: 'Edit Profile',
-              buttonClass: 'border-gold-500 text-gold-500 hover:bg-gold-100',
+              buttonClass: 'border-navy-300 text-navy-700 hover:bg-navy-50',
             },
             {
               title: 'View Portfolio',
@@ -191,7 +195,7 @@ export default function DashboardPage() {
               icon: <Camera className="h-6 w-6 text-navy-900" />,
               link: '/portfolio',
               buttonText: 'View Gallery',
-              buttonClass: 'border-gold-500 text-gold-500 hover:bg-gold-100',
+              buttonClass: 'border-navy-300 text-navy-700 hover:bg-navy-50',
             },
           ].map((action, index) => (
             <motion.div
@@ -206,7 +210,7 @@ export default function DashboardPage() {
               <Card className="text-center bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300">
                 <CardContent className="p-6">
                   <motion.div
-                    className="p-3 bg-gold-100 rounded-full w-fit mx-auto mb-4"
+                    className="p-3 bg-navy-50 rounded-full w-fit mx-auto mb-4"
                     whileHover={{ rotate: 360, transition: { duration: 0.5 } }}
                   >
                     {action.icon}
@@ -239,7 +243,7 @@ export default function DashboardPage() {
             <CardContent>
               {loading ? (
                 <div className="text-center">
-                  <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-gold-500 mx-auto"></div>
+                  <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-navy-900 mx-auto"></div>
                   <p className="mt-4 text-navy-900 text-lg font-medium">Loading bookings...</p>
                 </div>
               ) : bookings.length === 0 ? (
@@ -254,7 +258,7 @@ export default function DashboardPage() {
                   <p className="text-gray-600 mb-4">Start by booking your first photography session!</p>
                   <Link href="/booking">
                     <motion.div variants={buttonVariants} whileHover="hover" whileTap="tap">
-                      <Button className="bg-gold-500 hover:bg-gold-600 text-white rounded-full">
+                      <Button className="bg-navy-900 hover:bg-navy-800 text-white rounded-full">
                         Book Your First Session
                       </Button>
                     </motion.div>
@@ -269,7 +273,7 @@ export default function DashboardPage() {
                       initial="hidden"
                       animate="visible"
                       transition={{ delay: index * 0.1 }}
-                      className="relative border-l-4 border-gold-500 bg-gray-50 rounded-lg p-6 hover:bg-gray-100 transition-all duration-300"
+                      className="relative border-l-4 border-navy-700 bg-gray-50 rounded-lg p-6 hover:bg-gray-100 transition-all duration-300"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                         <div className="flex-1">
@@ -281,23 +285,23 @@ export default function DashboardPage() {
                           </div>
                           <div className="space-y-2 text-sm text-gray-600">
                             <div className="flex items-center gap-2">
-                              <Calendar className="h-4 w-4 text-gold-500" />
+                              <Calendar className="h-4 w-4 text-navy-600" />
                               <span>{new Date(booking.startDateTime).toLocaleDateString()}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4 text-gold-500" />
+                              <Clock className="h-4 w-4 text-navy-600" />
                               <span>
                                 {new Date(booking.startDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - 
                                 {new Date(booking.endDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <MapPin className="h-4 w-4 text-gold-500" />
+                              <MapPin className="h-4 w-4 text-navy-600" />
                               <span>{booking.location.address}</span>
                             </div>
                           </div>
                           {booking.additionalNotes && (
-                            <div className="mt-3 p-3 bg-white border border-gold-200 rounded-md">
+                            <div className="mt-3 p-3 bg-white border border-navy-100 rounded-md">
                               <p className="text-sm text-navy-900">
                                 <strong>Notes:</strong> {booking.additionalNotes}
                               </p>
@@ -326,7 +330,7 @@ export default function DashboardPage() {
                     >
                       <Link href="/bookings">
                         <motion.div variants={buttonVariants} whileHover="hover" whileTap="tap">
-                          <Button variant="outline" className="rounded-full border-gold-500 text-gold-500 hover:bg-gold-100">
+                          <Button variant="outline" className="rounded-full border-navy-300 text-navy-700 hover:bg-navy-50">
                             View All Bookings ({bookings.length})
                           </Button>
                         </motion.div>

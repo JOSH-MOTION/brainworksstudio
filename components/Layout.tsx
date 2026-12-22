@@ -92,13 +92,36 @@ interface LayoutProps {
 }
 
 export default function RootLayout({ children }: LayoutProps) {
-  const { user, userProfile, signOut, isAdmin } = useAuth();
+  const { user, userProfile, firebaseUser, signOut, isAdmin } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [showNavbar, setShowNavbar] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
+  const [isCreative, setIsCreative] = useState(false);
   const pathname = usePathname();
+
+  // Lets a logged-in creative jump straight to their dashboard from any page,
+  // the same way admins get an "Admin" link here.
+  useEffect(() => {
+    if (!firebaseUser) {
+      setIsCreative(false);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const token = await firebaseUser.getIdToken();
+        const res = await fetch('/api/creatives/me', { headers: { Authorization: `Bearer ${token}` } });
+        if (!cancelled) setIsCreative(res.ok);
+      } catch {
+        if (!cancelled) setIsCreative(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [firebaseUser]);
   // The homepage hero is a light cream background (not the dark navy/brown
   // every other page's hero uses), so the header needs a light variant —
   // solid cream + dark logo/text — instead of the usual transparent-over-dark look.
@@ -232,6 +255,13 @@ export default function RootLayout({ children }: LayoutProps) {
                         Bookings
                       </Link>
                     </motion.div>
+                    {isCreative && (
+                      <motion.div variants={navLinkVariants} whileHover="hover" whileTap="tap">
+                        <Link href="/dashboard/creative" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-gold-600 hover:text-gold-700' : 'text-gold-400 hover:text-gold-300'}`}>
+                          My Creative Page
+                        </Link>
+                      </motion.div>
+                    )}
                     {isAdmin && (
                       <motion.div variants={navLinkVariants} whileHover="hover" whileTap="tap">
                         <Link href="/admin" className={`text-xs font-medium uppercase tracking-wider transition-colors ${isHomeLight ? 'text-gold-600 hover:text-gold-700' : 'text-gold-400 hover:text-gold-300'}`}>
@@ -346,6 +376,13 @@ export default function RootLayout({ children }: LayoutProps) {
                             Bookings
                           </Button>
                         </Link>
+                        {isCreative && (
+                          <Link href="/dashboard/creative" onClick={() => setMobileMenuOpen(false)}>
+                            <Button className="w-full bg-gold-500/20 text-gold-300 hover:bg-gold-500/30 backdrop-blur-sm text-xs uppercase tracking-wider">
+                              My Creative Page
+                            </Button>
+                          </Link>
+                        )}
                         {isAdmin && (
                           <Link href="/admin" onClick={() => setMobileMenuOpen(false)}>
                             <Button className="w-full bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm text-xs uppercase tracking-wider">

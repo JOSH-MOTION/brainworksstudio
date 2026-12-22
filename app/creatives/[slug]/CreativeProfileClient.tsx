@@ -68,13 +68,11 @@ export default function CreativeProfileClient({
 
       <section className="bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-            className="-mt-20 pb-10 flex flex-col sm:flex-row sm:items-end gap-6"
-          >
-            <div className="h-36 w-36 rounded-full border-4 border-white bg-gray-100 overflow-hidden shrink-0 relative shadow-lg">
+          <motion.div variants={sectionVariants} initial="hidden" animate="visible" className="pb-10">
+            {/* The avatar overlaps the cover photo; the text below it never does,
+                regardless of how many lines it ends up being (title/location/
+                experience/socials all optional and variable in length). */}
+            <div className="-mt-16 sm:-mt-20 h-32 w-32 sm:h-36 sm:w-36 rounded-full border-4 border-white bg-gray-100 overflow-hidden shrink-0 relative shadow-lg">
               {profile.profileImageUrl ? (
                 <Image src={profile.profileImageUrl} alt={profile.displayName} fill className="object-cover" />
               ) : (
@@ -83,41 +81,42 @@ export default function CreativeProfileClient({
                 </div>
               )}
             </div>
-            <div className="flex-1 pb-2">
-              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-navy-900">{profile.displayName}</h1>
-              {profile.title && <p className="text-gold-600 font-semibold mt-1">{profile.title}</p>}
-              <p className="text-sm text-gray-500 mt-1">Creative at Brain Works Studio Africa</p>
-              <div className="flex flex-wrap items-center gap-3 mt-3 text-sm text-gray-500">
-                {profile.location && (
-                  <span className="flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5" /> {profile.location}
-                  </span>
-                )}
-                {typeof profile.yearsExperience === 'number' && (
-                  <span>{profile.yearsExperience}+ years experience</span>
+
+            <div className="mt-5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
+              <div className="flex-1">
+                <h1 className="font-serif text-3xl sm:text-4xl font-bold text-navy-900">{profile.displayName}</h1>
+                {profile.title && <p className="text-gold-600 font-semibold mt-1">{profile.title}</p>}
+                <p className="text-sm text-gray-500 mt-1">Creative at Brain Works Studio Africa</p>
+                <div className="flex flex-wrap items-center gap-3 mt-3 text-sm text-gray-500">
+                  {profile.location && (
+                    <span className="flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5" /> {profile.location}
+                    </span>
+                  )}
+                  {typeof profile.yearsExperience === 'number' && (
+                    <span>{profile.yearsExperience}+ years experience</span>
+                  )}
+                </div>
+                {socialEntries.length > 0 && (
+                  <div className="flex gap-3 mt-4">
+                    {socialEntries.map(([key, url]) => {
+                      const Icon = SOCIAL_ICONS[key] || Globe;
+                      return (
+                        <a
+                          key={key}
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={key}
+                          className="text-gray-400 hover:text-gold-600 transition-colors"
+                        >
+                          <Icon className="h-5 w-5" />
+                        </a>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
-              {socialEntries.length > 0 && (
-                <div className="flex gap-3 mt-4">
-                  {socialEntries.map(([key, url]) => {
-                    const Icon = SOCIAL_ICONS[key] || Globe;
-                    return (
-                      <a
-                        key={key}
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={key}
-                        className="text-gray-400 hover:text-gold-600 transition-colors"
-                      >
-                        <Icon className="h-5 w-5" />
-                      </a>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-            <div className="sm:pb-2">
               <Link href="/contact">
                 <Button className="bg-gold-600 hover:bg-gold-700 text-white">
                   <Mail className="h-4 w-4 mr-1.5" />
