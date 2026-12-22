@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -20,6 +20,8 @@ import {
   X,
   FolderOpen,
   Mail,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 const SOCIAL_ICONS: Record<string, any> = {
@@ -53,8 +55,27 @@ export default function CreativeProfileClient({
   portfolio: PortfolioItem[];
 }) {
   const [lightboxItem, setLightboxItem] = useState<PortfolioItem | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   const socialEntries = Object.entries(profile.socials || {}).filter(([, url]) => url);
+
+  useEffect(() => {
+    if (!lightboxItem) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxItem(null);
+        return;
+      }
+      if (lightboxItem.type !== 'photography' || lightboxItem.imageUrls.length <= 1) return;
+      if (e.key === 'ArrowLeft') {
+        setLightboxIndex((i) => (i - 1 + lightboxItem.imageUrls.length) % lightboxItem.imageUrls.length);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIndex((i) => (i + 1) % lightboxItem.imageUrls.length);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [lightboxItem]);
 
   return (
     <Layout>
@@ -160,7 +181,10 @@ export default function CreativeProfileClient({
                   whileInView="visible"
                   viewport={{ once: true }}
                   className="relative mb-4 break-inside-avoid rounded-lg overflow-hidden cursor-pointer group bg-gray-200"
-                  onClick={() => setLightboxItem(item)}
+                  onClick={() => {
+                    setLightboxItem(item);
+                    setLightboxIndex(0);
+                  }}
                 >
                   {item.imageUrls?.[0] && (
                     <img
@@ -175,6 +199,11 @@ export default function CreativeProfileClient({
                         <Play className="h-4 w-4 text-navy-900 ml-0.5" />
                       </div>
                     </div>
+                  )}
+                  {item.type === 'photography' && item.imageUrls.length > 1 && (
+                    <span className="absolute top-2 right-2 rounded-full bg-black/60 text-white text-xs font-medium px-2 py-0.5">
+                      {item.imageUrls.length}
+                    </span>
                   )}
                   <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                     <p className="text-white text-sm font-medium truncate">{item.title}</p>
@@ -203,17 +232,42 @@ export default function CreativeProfileClient({
             >
               <X className="h-7 w-7" />
             </button>
-            <div className="max-w-4xl w-full" onClick={(e) => e.stopPropagation()}>
+            <div className="max-w-4xl w-full relative" onClick={(e) => e.stopPropagation()}>
               {lightboxItem.type === 'videography' && lightboxItem.videoUrl ? (
                 <div className="aspect-video w-full">
                   <iframe src={lightboxItem.videoUrl} className="w-full h-full rounded-lg" allowFullScreen />
                 </div>
               ) : (
-                <img
-                  src={lightboxItem.imageUrls?.[0]}
-                  alt={lightboxItem.title}
-                  className="w-full max-h-[80vh] object-contain rounded-lg mx-auto"
-                />
+                <>
+                  <img
+                    src={lightboxItem.imageUrls?.[lightboxIndex]}
+                    alt={lightboxItem.title}
+                    className="w-full max-h-[80vh] object-contain rounded-lg mx-auto"
+                  />
+                  {lightboxItem.imageUrls.length > 1 && (
+                    <>
+                      <button
+                        onClick={() =>
+                          setLightboxIndex((i) => (i - 1 + lightboxItem.imageUrls.length) % lightboxItem.imageUrls.length)
+                        }
+                        aria-label="Previous image"
+                        className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center"
+                      >
+                        <ChevronLeft className="h-5 w-5" />
+                      </button>
+                      <button
+                        onClick={() => setLightboxIndex((i) => (i + 1) % lightboxItem.imageUrls.length)}
+                        aria-label="Next image"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center"
+                      >
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+                      <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs font-medium text-white bg-black/60 px-2.5 py-1 rounded-full">
+                        {lightboxIndex + 1} / {lightboxItem.imageUrls.length}
+                      </span>
+                    </>
+                  )}
+                </>
               )}
               <div className="mt-4 text-center text-white">
                 <p className="font-semibold">{lightboxItem.title}</p>

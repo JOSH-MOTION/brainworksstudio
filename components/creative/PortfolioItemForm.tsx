@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { PortfolioItem } from '@/types';
-import { AlertCircle, Image as ImageIcon, Film } from 'lucide-react';
+import { AlertCircle, Image as ImageIcon } from 'lucide-react';
 
 const photographyCategories = [
   'Corporate', 'Event', 'Portrait', 'Fashion', 'Product', 'Travel & Landscape',
@@ -58,7 +58,6 @@ export default function PortfolioItemForm({ mode, initialItem }: Props) {
     initialItem?.videoUrl ? initialItem.videoUrl.replace('/embed/', '/watch?v=') : ''
   );
   const [files, setFiles] = useState<FileList | null>(null);
-  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [published, setPublished] = useState(initialItem?.published !== false);
   const [showOnCompanyPortfolio, setShowOnCompanyPortfolio] = useState(initialItem?.showOnCompanyPortfolio !== false);
 
@@ -112,12 +111,7 @@ export default function PortfolioItemForm({ mode, initialItem }: Props) {
       if (type === 'videography' && videoUrl) {
         const videoId = extractYouTubeId(videoUrl);
         formData.append('videoUrl', `https://www.youtube.com/embed/${videoId}`);
-        if (thumbnailFile) {
-          // POST reads a dedicated "thumbnail" field; PUT appends thumbnails
-          // through the shared "files" array instead — mirror whichever
-          // endpoint this submission is headed to.
-          formData.append(mode === 'new' ? 'thumbnail' : 'files', thumbnailFile);
-        } else if (mode === 'new') {
+        if (mode === 'new') {
           formData.append('imageUrls', `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`);
         }
       }
@@ -174,43 +168,49 @@ export default function PortfolioItemForm({ mode, initialItem }: Props) {
               </Select>
             </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="caption">Caption</Label>
-            <Textarea id="caption" value={caption} onChange={(e) => setCaption(e.target.value)} rows={3} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="brief">Brief</Label>
-            <Textarea
-              id="brief"
-              value={brief}
-              onChange={(e) => setBrief(e.target.value)}
-              rows={3}
-              placeholder="A short case-study paragraph about this project."
-            />
-          </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="location">Location</Label>
-              <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="date">Date</Label>
-              <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="tags">Tags (comma-separated)</Label>
-            <Input id="tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="wedding, outdoor, portrait" />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="driveUrl">Google Drive link (optional)</Label>
-            <Input
-              id="driveUrl"
-              value={driveUrl}
-              onChange={(e) => setDriveUrl(e.target.value)}
-              placeholder="https://drive.google.com/..."
-            />
-          </div>
+          {/* Videographers just need a link — everything below is extra
+              detail that only photographers tend to use. */}
+          {type === 'photography' && (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="caption">Caption</Label>
+                <Textarea id="caption" value={caption} onChange={(e) => setCaption(e.target.value)} rows={3} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="brief">Brief</Label>
+                <Textarea
+                  id="brief"
+                  value={brief}
+                  onChange={(e) => setBrief(e.target.value)}
+                  rows={3}
+                  placeholder="A short case-study paragraph about this project."
+                />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="location">Location</Label>
+                  <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="date">Date</Label>
+                  <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="tags">Tags (comma-separated)</Label>
+                <Input id="tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="wedding, outdoor, portrait" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="driveUrl">Google Drive link (optional)</Label>
+                <Input
+                  id="driveUrl"
+                  value={driveUrl}
+                  onChange={(e) => setDriveUrl(e.target.value)}
+                  placeholder="https://drive.google.com/..."
+                />
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
 
@@ -255,13 +255,14 @@ export default function PortfolioItemForm({ mode, initialItem }: Props) {
           ) : (
             <>
               <div className="space-y-1.5">
-                <Label htmlFor="videoUrl">YouTube URL *</Label>
+                <Label htmlFor="videoUrl">YouTube link *</Label>
                 <Input
                   id="videoUrl"
                   value={videoUrl}
                   onChange={(e) => setVideoUrl(e.target.value)}
                   placeholder="https://www.youtube.com/watch?v=..."
                 />
+                <p className="text-xs text-gray-500">Paste the link — the thumbnail is pulled from YouTube automatically.</p>
               </div>
               {videoUrl && extractYouTubeId(videoUrl) && (
                 <div className="aspect-video rounded-lg overflow-hidden">
@@ -272,17 +273,6 @@ export default function PortfolioItemForm({ mode, initialItem }: Props) {
                   />
                 </div>
               )}
-              <div className="space-y-1.5">
-                <Label className="flex items-center gap-1.5">
-                  <Film className="h-3.5 w-3.5" /> Custom thumbnail (optional)
-                </Label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setThumbnailFile(e.target.files?.[0] || null)}
-                  className="text-sm"
-                />
-              </div>
             </>
           )}
         </CardContent>
