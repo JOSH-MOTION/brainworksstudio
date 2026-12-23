@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion, Variants } from 'framer-motion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PortfolioItem } from '@/types';
+import { shareLink } from '@/lib/share';
 import { ArrowUpRight, Play, X, Share2, Check, Sparkles } from 'lucide-react';
 
 const fadeUp: Variants = {
@@ -21,24 +22,6 @@ const cardIn: Variants = {
     transition: { duration: 0.5, delay: i * 0.08, ease: 'easeOut' },
   }),
 };
-
-async function shareVideo(item: PortfolioItem, onCopied: () => void) {
-  const url = `${window.location.origin}/portfolio/${item.id}`;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: item.title, url });
-      return;
-    } catch {
-      // user cancelled the native share sheet — fall through to clipboard
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    onCopied();
-  } catch {
-    // clipboard blocked — nothing more we can do silently
-  }
-}
 
 /** One video tile: click anywhere to play inline, no navigation; a separate
  * Share button copies/shares a direct link to this project, since it no
@@ -103,7 +86,7 @@ function VideoTile({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              shareVideo(item, () => {
+              shareLink(item.title, `${window.location.origin}/portfolio/${item.id}`, () => {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 2000);
               });
@@ -144,6 +127,7 @@ interface VideographyShowcaseProps {
   playingItemId: string | null;
   onPlay: (id: string) => void;
   onStopPlay: () => void;
+  tabsSlot: React.ReactNode;
 }
 
 export default function VideographyShowcase({
@@ -155,7 +139,9 @@ export default function VideographyShowcase({
   playingItemId,
   onPlay,
   onStopPlay,
+  tabsSlot,
 }: VideographyShowcaseProps) {
+  const [sectionCopied, setSectionCopied] = useState(false);
   const featured = allVideoItems.find((i) => i.featured) ?? allVideoItems[0];
   const heroImage = featured?.imageUrls?.[0];
   const pillCategories = categories.filter((c) => c !== 'all').slice(0, 3);
@@ -229,9 +215,23 @@ export default function VideographyShowcase({
                 {cat}
               </button>
             ))}
+            <button
+              onClick={() =>
+                shareLink('Film & Video Production', window.location.href, () => {
+                  setSectionCopied(true);
+                  setTimeout(() => setSectionCopied(false), 2000);
+                })
+              }
+              className="flex items-center gap-2 rounded-full border border-white/25 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-white/80 transition-colors hover:border-white/50 hover:text-white"
+            >
+              {sectionCopied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+              {sectionCopied ? 'Link copied' : 'Share this section'}
+            </button>
           </motion.div>
         </div>
       </section>
+
+      {tabsSlot}
 
       {/* Featured film — the one loud element on the screen; plays inline, same as the grid below */}
       {featured && (
