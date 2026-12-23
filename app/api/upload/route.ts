@@ -45,11 +45,13 @@ export async function POST(req: NextRequest) {
       }, { status: 400 });
     }
 
-    // Validate file size (25MB max)
-    const MAX_SIZE = 25 * 1024 * 1024;
+    // Validate file size. Kept under the host's serverless function body-size
+    // ceiling (~4.5MB) so a too-large photo fails here with a clear message
+    // instead of being rejected upstream with an opaque, non-JSON error.
+    const MAX_SIZE = 4 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
-      return NextResponse.json({ 
-        error: `File size ${(file.size / 1024 / 1024).toFixed(2)}MB exceeds 25MB limit` 
+      return NextResponse.json({
+        error: `That photo is ${(file.size / 1024 / 1024).toFixed(1)}MB — please use one under 4MB.`,
       }, { status: 400 });
     }
 

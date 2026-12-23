@@ -179,7 +179,26 @@ export async function POST(request: NextRequest) {
     if (type === 'photography' && (!files || files.length === 0)) {
       return NextResponse.json({ error: 'At least one image is required for photography' }, { status: 400 });
     }
-    
+
+    // Kept under the host's serverless function body-size ceiling (~4.5MB
+    // total per request) so an oversized upload fails here with a clear
+    // message instead of being rejected upstream with an opaque, non-JSON
+    // error that just looked like the upload silently did nothing.
+    const MAX_FILE_SIZE = 4 * 1024 * 1024;
+    const oversizedFile = [...files, thumbnail].find((f): f is File => !!f && f.size > MAX_FILE_SIZE);
+    if (oversizedFile) {
+      return NextResponse.json({
+        error: `"${oversizedFile.name}" is ${(oversizedFile.size / 1024 / 1024).toFixed(1)}MB — please use photos under 4MB each.`,
+      }, { status: 400 });
+    }
+    const totalSize = files.reduce((sum, f) => sum + f.size, 0) + (thumbnail?.size || 0);
+    if (totalSize > MAX_FILE_SIZE) {
+      return NextResponse.json({
+        error: `These photos total ${(totalSize / 1024 / 1024).toFixed(1)}MB — please upload 4MB or less at a time (try fewer photos per upload).`,
+      }, { status: 400 });
+    }
+
+
     // NEW: Validate YouTube URL for videography
     if (type === 'videography' && !videoUrl) {
       return NextResponse.json({ error: 'YouTube URL is required for videography' }, { status: 400 });

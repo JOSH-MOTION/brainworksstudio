@@ -31,6 +31,11 @@ export default function CreativeProfilePage() {
   const [uploadingCover, setUploadingCover] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  // Shown right next to each photo control — a shared message at the bottom
+  // of a long form is easy to miss, which is why a failed upload used to just
+  // look like the picture silently didn't change.
+  const [profileImageError, setProfileImageError] = useState<string | null>(null);
+  const [coverImageError, setCoverImageError] = useState<string | null>(null);
 
   const profileInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -40,8 +45,9 @@ export default function CreativeProfilePage() {
   const uploadImage = async (file: File, kind: 'profile' | 'cover') => {
     if (!firebaseUser) return;
     const setUploading = kind === 'profile' ? setUploadingProfile : setUploadingCover;
+    const setError = kind === 'profile' ? setProfileImageError : setCoverImageError;
     setUploading(true);
-    setMessage(null);
+    setError(null);
     try {
       const token = await firebaseUser.getIdToken();
       const formData = new FormData();
@@ -53,12 +59,28 @@ export default function CreativeProfilePage() {
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Upload failed');
+      // A request rejected by the host before it reaches our code (e.g. a
+      // file too large for the server to accept at all) comes back as a
+      // plain error page, not JSON — parse defensively so that still ends
+      // up as a readable message instead of a silent failure.
+      let data: any = {};
+      try {
+        data = await res.json();
+      } catch {
+        // not JSON — fall through to the status-based message below
+      }
+      if (!res.ok) {
+        throw new Error(
+          data?.error ||
+            (res.status === 413
+              ? 'That photo is too large — please use one under 4MB.'
+              : `Upload failed (error ${res.status}). Please try again.`)
+        );
+      }
       if (kind === 'profile') setProfileImageUrl(data.url);
       else setCoverImageUrl(data.url);
     } catch (err: any) {
-      setMessage({ type: 'error', text: err.message || 'Upload failed' });
+      setError(err.message || 'Upload failed. Please try again.');
     } finally {
       setUploading(false);
     }
@@ -130,6 +152,7 @@ export default function CreativeProfilePage() {
               />
             </div>
             <div className="px-6 pb-6">
+              {coverImageError && <p className="pt-2 text-xs font-medium text-red-600">{coverImageError}</p>}
               <div className="-mt-10 flex items-end gap-4">
                 <div
                   className="relative h-20 w-20 rounded-full border-4 border-white bg-gray-200 bg-cover bg-center shrink-0"
@@ -153,6 +176,7 @@ export default function CreativeProfilePage() {
                 </div>
                 <p className="text-sm text-gray-500 pb-1">Square photos work best for your profile picture.</p>
               </div>
+              {profileImageError && <p className="mt-2 text-xs font-medium text-red-600">{profileImageError}</p>}
             </div>
           </CardContent>
         </Card>

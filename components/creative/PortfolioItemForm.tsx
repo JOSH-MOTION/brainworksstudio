@@ -119,12 +119,28 @@ export default function PortfolioItemForm({ mode, initialItem }: Props) {
       const url = mode === 'new' ? '/api/portfolio' : `/api/portfolio/${initialItem!.id}`;
       const method = mode === 'new' ? 'POST' : 'PUT';
       const res = await fetch(url, { method, headers: { Authorization: `Bearer ${token}` }, body: formData });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to save project');
+      // A request rejected by the host before it reaches our code (e.g. the
+      // photos were too large for the server to accept at all) comes back
+      // as a plain error page, not JSON — parse defensively so that still
+      // ends up as a readable message instead of a silent failure.
+      let data: any = {};
+      try {
+        data = await res.json();
+      } catch {
+        // not JSON — fall through to the status-based message below
+      }
+      if (!res.ok) {
+        throw new Error(
+          data?.error ||
+            (res.status === 413
+              ? 'Those photos are too large for one upload — please use fewer or smaller images.'
+              : `Failed to save project (error ${res.status}). Please try again.`)
+        );
+      }
 
       router.push('/dashboard/creative/portfolio');
     } catch (err: any) {
-      setError(err.message || 'Failed to save project');
+      setError(err.message || 'Failed to save project. Please try again.');
     } finally {
       setLoading(false);
     }
