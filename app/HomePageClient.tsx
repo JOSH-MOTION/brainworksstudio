@@ -38,48 +38,6 @@ const staggerContainer: Variants = {
   },
 };
 
-// Fixed offsets (px) + rotation (deg) fanning real portfolio photos out in
-// an arc above the final CTA, centred on the headline.
-const FAN_POSITIONS = [
-  { x: -230, y: 60, rotate: -22 },
-  { x: -140, y: 0, rotate: -13 },
-  { x: -48, y: -28, rotate: -5 },
-  { x: 48, y: -28, rotate: 5 },
-  { x: 140, y: 0, rotate: 13 },
-  { x: 230, y: 60, rotate: 22 },
-];
-
-// Shallow, compact arch (large radius + narrow angle window) for the real
-// portfolio photos above "What We Do" — same geometry proven not to overlap
-// the heading below it. Coordinate space is a 900x260 box, converted to %.
-const ARC_CX = 450;
-const ARC_CY = 892;
-const ARC_R = 852;
-const ARC_START_DEG = 118;
-const ARC_END_DEG = 62;
-const ARC_SIZES = [1, 1.18, 1.3, 1.3, 1.18, 1];
-const ARC_POSITIONS = ARC_SIZES.map((scale, i, arr) => {
-  const t = i / (arr.length - 1);
-  const deg = ARC_START_DEG + (ARC_END_DEG - ARC_START_DEG) * t;
-  const rad = (deg * Math.PI) / 180;
-  const x = ARC_CX + ARC_R * Math.cos(rad);
-  const y = ARC_CY - ARC_R * Math.sin(rad);
-  return {
-    leftPct: (x / 900) * 100,
-    topPct: (y / 260) * 100,
-    rotate: (deg - 90) * -0.22,
-    scale,
-  };
-});
-
-// Three of WHY_BWSA's six differentiators, reused verbatim for the hero's
-// editorial pillar strip (same real copy, no new claims invented).
-const HERO_PILLARS = [
-  { title: 'Creative direction', description: 'Concept and story first — every shoot starts with what the work needs to achieve.' },
-  { title: 'Production capability', description: 'From a lean social crew to multi-camera commercial and live productions.' },
-  { title: 'Storytelling', description: 'Visuals built around people and message, not just pretty frames.' },
-];
-
 // Concave gallery strip: 7 panels curving inward via CSS 3D transforms, the
 // two outer slots carrying cultural motif artwork and the five inner slots
 // carrying real portfolio photos (selectedWork).
@@ -139,8 +97,6 @@ export default function HomePageClient({
   const showreelId = 'Tvzynkzv_y4';
   const embedUrl = `https://www.youtube.com/embed/${showreelId}`;
   const [videoThumbnail, setVideoThumbnail] = useState(`https://img.youtube.com/vi/${showreelId}/maxresdefault.jpg`);
-
-  const businessPillars = SERVICE_PILLARS.filter((p) => p.forBusiness);
 
   return (
     <Layout>
@@ -258,79 +214,42 @@ export default function HomePageClient({
             </div>
           );
         })()}
-
-        {/* 3-column editorial pillars with hairline dividers */}
-        <div className="mx-auto max-w-[1060px] px-6 pb-16 pt-8 lg:px-10 lg:pb-24">
-          <div className="grid grid-cols-1 divide-y divide-gold-100 md:grid-cols-3 md:divide-x md:divide-y-0">
-            {HERO_PILLARS.map((pillar) => (
-              <div key={pillar.title} className="px-4 py-6 text-center md:px-8 md:py-2">
-                <h2 className="font-sans text-base font-semibold tracking-tight text-navy-900">{pillar.title}</h2>
-                <p className="mx-auto mt-2.5 max-w-[260px] text-xs leading-relaxed text-gray-500">{pillar.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* 3. What We Do */}
       <section className="py-24 sm:py-28 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          {/* Real portfolio frames fanned along a shallow arch above the heading */}
-          {selectedWork.length > 1 && (
-            <div className="relative mx-auto mb-4 hidden h-[200px] w-full max-w-[900px] sm:block">
-              <svg
-                viewBox="0 0 900 260"
-                preserveAspectRatio="xMidYMax meet"
-                className="absolute inset-0 h-full w-full overflow-visible"
-                aria-hidden="true"
-              >
-                <circle cx={ARC_CX} cy={ARC_CY} r={ARC_R} fill="none" stroke="#E6DAC8" strokeWidth="1.5" strokeDasharray="2 8" strokeLinecap="round" />
-              </svg>
-              {selectedWork.slice(0, 6).map((work, index) => {
-                const pos = ARC_POSITIONS[index];
-                if (!pos) return null;
-                return (
-                  <div
-                    key={work.id}
-                    className="absolute overflow-hidden rounded-xl border-[3px] border-white shadow-lg"
-                    style={{
-                      left: `${pos.leftPct}%`,
-                      top: `${pos.topPct}%`,
-                      width: `${5.6 * pos.scale}rem`,
-                      height: `${7.1 * pos.scale}rem`,
-                      transform: `translate(-50%, -50%) rotate(${pos.rotate}deg)`,
-                    }}
-                  >
-                    <Image
-                      src={work.imageUrls[0]}
-                      alt={`${work.title} — ${work.category || work.type} by Brain Works Studio Africa`}
-                      fill
-                      sizes="140px"
-                      className="object-cover"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-100px' }}
             variants={staggerContainer}
-            className="max-w-3xl mb-14"
+            className="mb-14 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"
           >
-            <motion.span variants={fadeInUp} className="text-xs uppercase tracking-[0.25em] text-gold-600 font-semibold block mb-4">
-              What We Do
-            </motion.span>
-            <motion.h2 variants={fadeInUp} className="font-serif text-3xl sm:text-5xl font-bold text-navy-900 tracking-tight">
-              What we shoot, edit and stream.
-            </motion.h2>
+            <div className="max-w-xl">
+              <motion.span variants={fadeInUp} className="text-xs uppercase tracking-[0.25em] text-gold-600 font-semibold block mb-4">
+                What We Do
+              </motion.span>
+              <motion.h2 variants={fadeInUp} className="font-serif text-3xl sm:text-5xl font-bold text-navy-900 tracking-tight">
+                What we shoot, edit and stream.
+              </motion.h2>
+            </div>
+            <motion.div variants={fadeInUp}>
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-3 rounded-full border border-gray-200 py-2 pl-6 pr-2 text-sm font-semibold text-navy-900 transition-colors hover:border-navy-900"
+              >
+                All Services
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-900 text-white">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </Link>
+            </motion.div>
           </motion.div>
 
+          {/* A short teaser, not the full list — /services already covers every pillar in depth */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {SERVICE_PILLARS.map((pillar, index) => (
+            {SERVICE_PILLARS.slice(0, 4).map((pillar, index) => (
               <ImageCard
                 key={pillar.slug}
                 index={index}
@@ -341,6 +260,71 @@ export default function HomePageClient({
                 summary={pillar.summary}
               />
             ))}
+          </div>
+
+          {/* Showreel + business framing — folded in here rather than a
+              separate section, since the services above already cover what
+              a repeated pillar list would just say again. */}
+          <div className="mt-20 grid grid-cols-1 items-center gap-14 border-t border-gray-100 pt-20 lg:grid-cols-2">
+            <div className="rounded-3xl bg-navy-950 p-3 shadow-xl">
+              <div className="mb-3 flex justify-between px-1" aria-hidden="true">
+                {Array.from({ length: 16 }).map((_, i) => (
+                  <span key={i} className="h-1.5 w-1.5 rounded-full bg-white/15" />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedVideo(embedUrl)}
+                className="group relative aspect-video w-full overflow-hidden rounded-xl bg-slate-200"
+                aria-label="Play the BWSA showreel"
+              >
+                <Image
+                  src={videoThumbnail}
+                  alt="BWSA showreel"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  onError={() => {
+                    if (videoThumbnail.includes('maxresdefault')) {
+                      setVideoThumbnail(`https://img.youtube.com/vi/${showreelId}/hqdefault.jpg`);
+                    } else {
+                      setVideoThumbnail('/hero1.jpg');
+                    }
+                  }}
+                />
+                <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 shadow-lg">
+                    <Play className="ml-1 h-6 w-6 fill-navy-900 text-navy-900" />
+                  </span>
+                </div>
+                <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/70 to-transparent p-4">
+                  <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
+                  <span className="text-xs font-semibold uppercase tracking-wider text-white/90">Watch the Showreel</span>
+                </div>
+              </button>
+              <div className="mt-3 flex justify-between px-1" aria-hidden="true">
+                {Array.from({ length: 16 }).map((_, i) => (
+                  <span key={i} className="h-1.5 w-1.5 rounded-full bg-white/15" />
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="text-xs uppercase tracking-[0.25em] text-gold-600 font-semibold block mb-4">For Business</span>
+              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 tracking-tight mb-4">
+                Production for brands and organisations.
+              </h3>
+              <p className="text-gray-600 leading-relaxed mb-8 max-w-md">
+                Corporate films, commercials, branded content, social media content, live streaming and photography —
+                planned around your audience and delivered for every platform you publish on.
+              </p>
+              <Link href="/contact">
+                <Button className="rounded-full bg-navy-900 hover:bg-navy-800 px-8 py-6 font-semibold">
+                  Get a Quote
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -368,7 +352,7 @@ export default function HomePageClient({
                 </Link>
               </div>
 
-              {selectedWork.map((work, index) => {
+              {selectedWork.slice(0, 3).map((work, index) => {
                 const year = new Date(work.createdAt).getFullYear();
                 return (
                   <MotionCard
@@ -450,135 +434,73 @@ export default function HomePageClient({
         </div>
       </section>
 
-      {/* 6b. How It Works */}
-      <section className="py-24 sm:py-28 bg-navy-950 text-white">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-14">
-          <div>
-            <span className="text-xs uppercase tracking-[0.25em] text-gold-300 font-semibold block mb-4">How It Works</span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight mb-6">
-              From the first message to the final gallery.
-            </h2>
-            <p className="text-gray-400 leading-relaxed mb-12 max-w-md">
+      {/* 6b. How It Works — four real steps as an asymmetric block grid */}
+      <section className="py-24 sm:py-28 bg-stone-50">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-100px' }}
+            variants={staggerContainer}
+            className="mx-auto mb-16 max-w-2xl text-center"
+          >
+            <motion.span variants={fadeInUp} className="text-xs uppercase tracking-[0.25em] text-gold-600 font-semibold block mb-4">
+              How It Works
+            </motion.span>
+            <motion.h2 variants={fadeInUp} className="font-serif text-3xl sm:text-5xl font-bold text-navy-900 tracking-tight [text-wrap:balance]">
+              Everything has a process.
+            </motion.h2>
+            <motion.p variants={fadeInUp} className="mt-5 text-gray-500 leading-relaxed">
               Every project moves through the same four steps, whether it&rsquo;s a social shoot or a full commercial production.
-            </p>
+            </motion.p>
+          </motion.div>
 
-            <div className="relative">
-              <div className="absolute left-5 top-2 bottom-2 w-px bg-white/10" aria-hidden="true" />
-              <div className="space-y-10">
-                {HOW_IT_WORKS.map((item, index) => (
-                  <motion.div
-                    key={item.step}
-                    initial={{ opacity: 0, x: -16 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, margin: '-60px' }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                    className="relative flex gap-6 pl-0"
-                  >
-                    <span className="relative z-10 flex h-10 w-10 flex-none items-center justify-center rounded-full bg-gold-500 text-sm font-bold text-white">
-                      {item.step}
-                    </span>
-                    <div className="pt-1.5">
-                      <h3 className="text-lg font-bold text-white">{item.title}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-gray-400">{item.description}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-5">
+            {/* 01 — Reach out */}
+            <MotionCard index={0} accent={false} className="rounded-3xl border border-gray-200 bg-white p-8 sm:col-span-3">
+              <span className="font-serif text-5xl font-bold text-gold-500">{HOW_IT_WORKS[0].step}</span>
+              <h3 className="mt-4 text-xl font-bold text-navy-900">{HOW_IT_WORKS[0].title}</h3>
+              <p className="mt-2 max-w-sm text-sm leading-relaxed text-gray-500">{HOW_IT_WORKS[0].description}</p>
+            </MotionCard>
 
-          {selectedWork[0] && (
+            {/* 02 — Get your quote */}
+            <MotionCard index={1} accent={false} className="rounded-3xl bg-gold-50 p-8 sm:col-span-2">
+              <span className="font-serif text-5xl font-bold text-gold-600">{HOW_IT_WORKS[1].step}</span>
+              <h3 className="mt-4 text-xl font-bold text-navy-900">{HOW_IT_WORKS[1].title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-navy-900/60">{HOW_IT_WORKS[1].description}</p>
+            </MotionCard>
+
+            {/* 03 — Production day, with a real shoot photo as its backdrop */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.7 }}
-              className="relative h-80 min-h-full w-full overflow-hidden rounded-3xl lg:h-auto"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.5, delay: 0.16 }}
+              className="relative min-h-[260px] overflow-hidden rounded-3xl sm:col-span-2"
             >
-              <Image
-                src={selectedWork[0].imageUrls[0]}
-                alt={`${selectedWork[0].title} by Brain Works Studio Africa`}
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+              {selectedWork[0] && (
+                <Image
+                  src={selectedWork[0].imageUrls[0]}
+                  alt={`${selectedWork[0].title} by Brain Works Studio Africa`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 40vw"
+                  className="object-cover"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/25 to-transparent" />
+              <div className="relative flex h-full min-h-[260px] flex-col justify-end p-8">
+                <span className="font-serif text-5xl font-bold text-gold-300">{HOW_IT_WORKS[2].step}</span>
+                <h3 className="mt-4 text-xl font-bold text-white">{HOW_IT_WORKS[2].title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/70">{HOW_IT_WORKS[2].description}</p>
+              </div>
             </motion.div>
-          )}
-        </div>
-      </section>
 
-      {/* 7. Services for Business (with showreel) */}
-      <section className="py-24 sm:py-28 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
-          {/* Filmstrip frame: perforation dots above/below the showreel, like a real strip of film */}
-          <div className="rounded-3xl bg-navy-950 p-3 shadow-xl">
-            <div className="mb-3 flex justify-between px-1" aria-hidden="true">
-              {Array.from({ length: 16 }).map((_, i) => (
-                <span key={i} className="h-1.5 w-1.5 rounded-full bg-white/15" />
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => setSelectedVideo(embedUrl)}
-              className="group relative aspect-video w-full overflow-hidden rounded-xl bg-slate-200"
-              aria-label="Play the BWSA showreel"
-            >
-              <Image
-                src={videoThumbnail}
-                alt="BWSA showreel"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                onError={() => {
-                  if (videoThumbnail.includes('maxresdefault')) {
-                    setVideoThumbnail(`https://img.youtube.com/vi/${showreelId}/hqdefault.jpg`);
-                  } else {
-                    setVideoThumbnail('/hero1.jpg');
-                  }
-                }}
-              />
-              <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 shadow-lg">
-                  <Play className="ml-1 h-6 w-6 fill-navy-900 text-navy-900" />
-                </span>
-              </div>
-              <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/70 to-transparent p-4">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-white/90">Watch the Showreel</span>
-              </div>
-            </button>
-            <div className="mt-3 flex justify-between px-1" aria-hidden="true">
-              {Array.from({ length: 16 }).map((_, i) => (
-                <span key={i} className="h-1.5 w-1.5 rounded-full bg-white/15" />
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <span className="text-xs uppercase tracking-[0.25em] text-gold-600 font-semibold block mb-4">For Business</span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-navy-900 tracking-tight mb-6">
-              Production for brands and organisations.
-            </h2>
-            <p className="text-gray-600 leading-relaxed mb-8">
-              Corporate films, commercials, branded content, social media content, live streaming and photography —
-              planned around your audience and delivered for every platform you publish on.
-            </p>
-            <ul className="space-y-3 mb-10">
-              {businessPillars.map((pillar) => (
-                <li key={pillar.slug}>
-                  <Link href={pillar.href} className="group flex items-center justify-between border-b border-gray-200 pb-3 text-navy-900 hover:text-gold-700">
-                    <span className="font-medium">{pillar.name}</span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href="/contact">
-              <Button className="rounded-full bg-navy-900 hover:bg-navy-800 px-8 py-6 font-semibold">
-                Get a Quote
-              </Button>
-            </Link>
+            {/* 04 — Delivery, the closing block */}
+            <MotionCard index={3} accent={false} className="rounded-3xl bg-navy-950 p-8 text-white sm:col-span-3">
+              <span className="font-serif text-5xl font-bold text-gold-400">{HOW_IT_WORKS[3].step}</span>
+              <h3 className="mt-4 text-xl font-bold text-white">{HOW_IT_WORKS[3].title}</h3>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-white/60">{HOW_IT_WORKS[3].description}</p>
+            </MotionCard>
           </div>
         </div>
       </section>
@@ -704,24 +626,7 @@ export default function HomePageClient({
       </section>
 
       {/* 11. Final CTA */}
-      <section className="relative pb-28 pt-28 sm:pt-52 lg:pt-60 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-950 overflow-hidden">
-        {/* Fanned photo arc, real portfolio work, desktop only */}
-        {selectedWork.length > 0 && (
-          <div className="pointer-events-none absolute left-1/2 top-0 hidden -translate-x-1/2 sm:block" aria-hidden="true">
-            {FAN_POSITIONS.map((pos, index) => {
-              const work = selectedWork[index % selectedWork.length];
-              return (
-                <div
-                  key={index}
-                  className="absolute h-24 w-20 overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/10 lg:h-32 lg:w-24"
-                  style={{ transform: `translate(${pos.x}px, ${pos.y}px) rotate(${pos.rotate}deg)` }}
-                >
-                  <Image src={work.imageUrls[0]} alt="" fill sizes="120px" className="object-cover" />
-                </div>
-              );
-            })}
-          </div>
-        )}
+      <section className="relative py-24 sm:py-28 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-950 overflow-hidden">
         <motion.div
           initial="hidden"
           whileInView="visible"
