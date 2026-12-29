@@ -94,15 +94,10 @@ export default function BookingPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
-  const [selectedRateCard, setSelectedRateCard] = useState<RateCard | null>(null);
 
   useEffect(() => {
     fetchCategories();
-    const rateCardId = searchParams.get('rateCardId');
     const category = searchParams.get('category');
-    if (rateCardId) {
-      fetchRateCard(rateCardId);
-    }
     if (category) {
       setFormData((prev) => ({ ...prev, serviceCategory: decodeURIComponent(category) }));
     }
@@ -121,29 +116,6 @@ export default function BookingPage() {
       }
     } catch (error) {
       console.error('Error fetching categories:', error);
-    }
-  };
-
-  const fetchRateCard = async (rateCardId: string) => {
-    try {
-      const response = await fetch('/api/rate-cards');
-      if (response.ok) {
-        const data = await response.json() as RateCard[];
-        const rateCard = data.find((card) => card.id === rateCardId || card.serviceName === decodeURIComponent(rateCardId));
-        if (rateCard) {
-          setSelectedRateCard(rateCard);
-          setFormData((prev) => ({
-            ...prev,
-            serviceCategory: rateCard.category,
-            serviceName: rateCard.serviceName,
-            additionalNotes: `Selected Package: ${rateCard.serviceName}\nPrice: ${rateCard.price}\nIncludes:\n${rateCard.includes.map((item) => `- ${item}`).join('\n')}`,
-          }));
-        }
-      } else {
-        console.error('Failed to fetch rate card:', await response.text());
-      }
-    } catch (error) {
-      console.error('Error fetching rate card:', error);
     }
   };
 
