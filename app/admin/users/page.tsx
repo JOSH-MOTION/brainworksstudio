@@ -7,7 +7,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { User as UserIcon, RefreshCw, AlertCircle } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { User as UserIcon, RefreshCw, AlertCircle, Pencil, Check, X } from 'lucide-react';
 
 import Link from 'next/link';
 
@@ -32,6 +33,10 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [debugInfo, setDebugInfo] = useState<any>(null);
+  const [editingUid, setEditingUid] = useState<string | null>(null);
+  const [editedName, setEditedName] = useState('');
+  const [savingUid, setSavingUid] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && (!user || !isAdmin)) {
@@ -81,6 +86,45 @@ export default function AdminUsersPage() {
       setDebugInfo({ message: err.message, stack: err.stack });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const startEditingName = (target: User) => {
+    setEditingUid(target.uid);
+    setEditedName(target.displayName || '');
+    setSaveError(null);
+  };
+
+  const cancelEditingName = () => {
+    setEditingUid(null);
+    setEditedName('');
+    setSaveError(null);
+  };
+
+  const saveName = async (uid: string) => {
+    if (!firebaseUser) return;
+    const trimmed = editedName.trim();
+    if (!trimmed) {
+      setSaveError('Name cannot be empty.');
+      return;
+    }
+    setSavingUid(uid);
+    setSaveError(null);
+    try {
+      const token = await firebaseUser.getIdToken();
+      const res = await fetch(`/api/users/${uid}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ displayName: trimmed }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to update name');
+      setUsers((prev) => prev.map((u) => (u.uid === uid ? { ...u, displayName: trimmed } : u)));
+      setEditingUid(null);
+    } catch (err: any) {
+      setSaveError(err.message || 'Failed to update name');
+    } finally {
+      setSavingUid(null);
     }
   };
 
@@ -178,7 +222,39 @@ export default function AdminUsersPage() {
               <Card key={user.uid} className="hover:shadow-lg transition-shadow">
                 <CardHeader className="pb-4">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl font-semibold">{user.displayName || 'Unknown User'}</CardTitle>
+                    {editingUid === user.uid ? (
+                      <div className="flex flex-1 items-center gap-2 max-w-md">
+                        <Input
+                          value={editedName}
+                          onChange={(e) => setEditedName(e.target.value)}
+                          className="h-9"
+                          autoFocus
+                        />
+                        <Button
+                          size="sm"
+                          onClick={() => saveName(user.uid)}
+                          disabled={savingUid === user.uid}
+                          aria-label="Save name"
+                        >
+                          <Check className="h-4 w-4" />
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={cancelEditingName} aria-label="Cancel">
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <CardTitle className="text-xl font-semibold">{user.displayName || 'Unknown User'}</CardTitle>
+                        <button
+                          type="button"
+                          onClick={() => startEditingName(user)}
+                          aria-label="Edit name"
+                          className="text-gray-400 hover:text-gray-700"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
                     <Badge
                       className={`${
                         user.role === 'admin' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
@@ -187,6 +263,9 @@ export default function AdminUsersPage() {
                       {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                     </Badge>
                   </div>
+                  {editingUid === user.uid && saveError && (
+                    <p className="text-sm text-red-600 mt-1">{saveError}</p>
+                  )}
                   <div className="text-sm text-gray-500">
                     User ID: {user.uid} • Joined: {new Date(user.createdAt).toLocaleDateString()}
                   </div>
