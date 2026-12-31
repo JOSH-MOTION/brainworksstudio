@@ -14,16 +14,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 import { Upload, MapPin, Calendar, Clock, CheckCircle } from 'lucide-react';
 
-interface RateCard {
-  id?: string;
-  category: string;
-  serviceName: string;
-  description: string;
-  price: string;
-  duration?: string;
-  includes: string[];
-  featured: boolean;
-  order: number;
+interface PricingCategory {
+  name: string;
 }
 
 // Animation variants for sections
@@ -105,12 +97,11 @@ export default function BookingPage() {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch('/api/rate-cards');
+      const response = await fetch('/api/pricing-categories?published=true');
       if (response.ok) {
-        const data = await response.json() as RateCard[];
-        const uniqueCategories = Array.from(new Set(data.map((card) => card.category)));
+        const data = await response.json() as PricingCategory[];
+        const uniqueCategories = Array.from(new Set(data.map((category) => category.name)));
         setCategories(uniqueCategories);
-        console.log('Categories loaded:', uniqueCategories);
       } else {
         console.error('Failed to fetch categories:', await response.text());
       }
