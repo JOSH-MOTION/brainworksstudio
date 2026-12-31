@@ -71,6 +71,12 @@ function useAuthInternal(): UseAuthReturn {
       if (userDoc.exists()) {
         const userData = userDoc.data();
         console.log('Raw Firestore data:', userData); // Debug log
+        if (firebaseUser.email && userData.email !== firebaseUser.email) {
+          updateDoc(doc(db, 'users', firebaseUser.uid), { email: firebaseUser.email }).catch((err) =>
+            console.error('Failed to sync stale email:', err)
+          );
+          userData.email = firebaseUser.email;
+        }
         setUser({
           ...userData,
           phone: userData.phone ?? undefined,
@@ -111,6 +117,18 @@ function useAuthInternal(): UseAuthReturn {
           if (userDoc.exists()) {
             const userData = userDoc.data();
             console.log('User data loaded:', userData.email, userData.role);
+            // The Firestore email is only ever set once, when the document is
+            // first created — if the account's real login email has changed
+            // since then (e.g. updated directly in Firebase Auth), this copy
+            // silently goes stale and Settings shows the wrong address. Heal
+            // it here so the stored value always matches what's actually
+            // used to sign in.
+            if (firebaseUser.email && userData.email !== firebaseUser.email) {
+              updateDoc(doc(db, 'users', firebaseUser.uid), { email: firebaseUser.email }).catch((err) =>
+                console.error('Failed to sync stale email:', err)
+              );
+              userData.email = firebaseUser.email;
+            }
             setUser({
               ...userData,
               phone: userData.phone ?? undefined,
