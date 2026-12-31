@@ -50,6 +50,7 @@ export default function PortfolioItemForm({ mode, initialItem }: Props) {
   const [category, setCategory] = useState(initialItem?.category || '');
   const [tags, setTags] = useState((initialItem?.tags || []).join(', '));
   const [caption, setCaption] = useState(initialItem?.caption || '');
+  const [clientName, setClientName] = useState(initialItem?.clientName || '');
   const [location, setLocation] = useState(initialItem?.location || '');
   const [brief, setBrief] = useState(initialItem?.brief || '');
   const [date, setDate] = useState(initialItem?.date || '');
@@ -98,6 +99,7 @@ export default function PortfolioItemForm({ mode, initialItem }: Props) {
       formData.append('category', category);
       formData.append('tags', tags);
       formData.append('caption', caption);
+      formData.append('clientName', clientName);
       formData.append('location', location);
       formData.append('brief', brief);
       formData.append('date', date);
@@ -200,6 +202,15 @@ export default function PortfolioItemForm({ mode, initialItem }: Props) {
                   onChange={(e) => setBrief(e.target.value)}
                   rows={3}
                   placeholder="A short case-study paragraph about this project."
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="clientName">Client Name</Label>
+                <Input
+                  id="clientName"
+                  value={clientName}
+                  onChange={(e) => setClientName(e.target.value)}
+                  placeholder="Who this project was for"
                 />
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
